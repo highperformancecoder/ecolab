@@ -41,11 +41,13 @@ def av(x):
 ecolab.fixMutation(True)
 ecolab.fixMigration(True)
 
-print("Replicate, Area, Max mutation, Init. Mig, Init. num sp, Mutation rate, Migration rate, Number of species, Interaction strength^2",flush=True)
+out=open('SAR.csv',"w")
+
+print("t, Area, Max mutation, Init. Mig, Init. num sp, Mutation rate, Migration rate, Number of species, Interaction strength^2",flush=True,file=out)
 for A in [1, 2, 4, 6, 9, 12, 16]:
-    for mut_max in [1e-5, 1e-4, 1e-3]:
+    for mut_max in [1e-5]:
         for migration in [0, 1e-5, 1e-4, 1e-3]:
-            for nsp in [30, 100, 200]:
+            for nsp in [100]:
                 ecolab.tstep(0)
                 ecolab.last_mig_tstep(0)
                 ecolab.repro_min(-0.1)
@@ -80,8 +82,9 @@ for A in [1, 2, 4, 6, 9, 12, 16]:
                 for i in range(1000):
                     step()
 
-                for i in range(numReplicants):
+                while ecolab.tstep()<1e6:
                     step()
-                    print(replicate+i, A, mut_max, migration, nsp, av(ecolab.mutation()), av(ecolab.migration()), len(ecolab.species), ecolab.connectivity(), flush=True,sep=',')
+                    print(ecolab.tstep(),A,mut_max, migration, nsp,end='\r')
+                    print(ecolab.tstep(), A, mut_max, migration, nsp, av(ecolab.mutation()), av(ecolab.migration()), len(ecolab.species), ecolab.connectivity(), flush=True,sep=',',file=out)
 
 
