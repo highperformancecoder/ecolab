@@ -224,7 +224,8 @@ void SpatialModel::mutate()
   auto deviceAllocator=cell(0,0).density.allocator();
   static vector<EcolabPoint::UnsignedArray,ModelData::Allocator<EcolabPoint::UnsignedArray>>
     newSp(size(),EcolabPoint::UnsignedArray(deviceAllocator));
-
+  newSp.resize(size());
+  
   DeviceType<size_t> numNewSp(0);
   groupedForAll([newSp=newSp.data(),mut_scale=&*mut_scale,numNewSp=&*numNewSp,this](EcolabCell& c,size_t i) {
     assert(all(c.density>=0));
@@ -651,24 +652,26 @@ unsigned SpatialModel::migrate()
   
   prepareNeighbours();
 
-  vector<array<int>> delta(size(), array<int>(species.size(),0));
+  vector<array<int>> delta(size());
   
   array<Float> mm=(tstep-last_mig_tstep) * migration;
   // migration is capped by actual population levels
   const Float cap=1.0/maxNbrs;
   array<Float> capped_migration = merge(mm>cap,cap,mm);
   
-  hostForAll([&,this](EcolabCell& c, size_t i) {
+  hostForAll([&,this](const EcolabCell& c, size_t i) {
     assert(all(c.density>=0));
+    array<int> d(species.size(),0); // ensure deltas are initially allocated on own thread
     /* loop over neighbours */
     for (auto& n: c) 
       {
-        auto& nbr=*n->as<EcolabCell>();
+        const auto& nbr=*n->as<EcolabCell>();
         Float salt=&c<&nbr? c.salt: nbr.salt;
         array<int> m=capped_migration * (nbr.density-c.density);
-        delta[i]+=m;//*(1 + salt * (abs(m)<cap*array_ns::min(nbr.density,c.density)));
+        d+=m;//*(1 + salt * (abs(m)<cap*array_ns::min(nbr.density,c.density)));
         assert(all(c.density>=-delta[i]));
       }
+    delta[i]=d;
   });
 
   array<int> ssum(species.size(),0);

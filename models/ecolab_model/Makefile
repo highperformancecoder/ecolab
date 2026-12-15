@@ -1,5 +1,5 @@
 # root directory for ecolab include files and libraries
-ECOLAB_HOME=../..
+ECOLAB_HOME=$(shell pwd)/../..
 
 include $(ECOLAB_HOME)/include/Makefile
 
