@@ -1,5 +1,5 @@
 \documentclass{article}
-\usepackage{amssymb,graphics,pstricks}
+\usepackage{amssymb,amsmath,graphics,pstricks}
 \title{The EcoLab Model}
 \author{Russell K. Standish}
 
@@ -290,7 +290,11 @@ conservation of connectivity under mutation dynamics.
 
 \end{enumerate}
 
+
+
 \section{Criticality}
+
+\subsection{Linear Stability}
 
 Robert May\cite{May72} noted that the phase space spanned by
 connectivity
@@ -307,24 +311,184 @@ under which the fixed point $\hat{\bn}$ is
 most likely to be stable, and above which it is most likely to be
 unstable.
 
-Stability of the fixed is not really the right concept with these
+Stability of the fixed point is not really the right concept with these
 dynamics, after all the classic Lotka-Volterra systems has an unstable
 fixed point, but a limit cycle instead. Systems with more than 3
-dimension can have strange attractors as well.
+dimensions can have strange attractors as well.
 
-Persistence is a more relevant concept. Persistence is the property
-that no species in the ecosystem goes extinct under conditions of no
-mutation ($\bmu=0$). 
+\subsection{Permanence}
 
-However, the EcoLab model does exhibit a similar critical critical
+Whilst stability is a nice mathematical property, it has rather less
+relevance when it comes to real ecologies. For example the traditional
+predator-prey system studied by Lotka and Volterra has a limit
+cycle. The fixed point is decidedly unstable, yet the ecology is {\em
+permanent} in the sense that both species' densities are larger than
+some threshold value for all time. Hofbauer et
+al. \cite{Hofbauer-etal87} and Law and Blackford\cite{Law-Blackford92}
+discuss the concept of {\em permanence} in Lotka-Volterra systems,
+which is the property that there is a compact absorbing set ${\cal
+M}\subset\reals^{\nsp}_+$ {\em i.e} once a trajectory of
+the system has entered ${\cal M}$, it remains in ${\cal M}$. They derive a sufficient
+condition for permanence due to Jansen\cite{Jansen87} of the form:
+\begin{equation}\label{Jansen}
+\sum_ip_if_i(\hat{\bn}_B) =
+\sum_ip_i(r_i-\sum_j\beta_{ij}\hat{n}_{Bj}) > 0, \;\; \exists p_i>0 
+\end{equation}
+for every $\hat{\bn}_B$ equilibrium points lying on the boundary
+($\hat{n}_{Bi}=0 \;\; \exists i$), provided the system is {\em
+  bounded} (or equivalently {\em dissipative}). This condition is more
+general than stability of the equilibrium --- the latter condition
+implies that a local neighbourhood of the equilibrium is an absorbing
+set. Also, the averaging property of Lotka-Volterra systems implies
+that the equilibrium must lie in the positive cone $\reals^{\nsp}_+$.
+So (\ref{positive species}) must still hold for permanence.
+
+Consider the boundary points $\hat{\bn}_B$ that are
+missing a single species $i$. Then Jansen's condition for these
+boundary points is
+\begin{equation}\label{single-deficiency}
+r_i-\sum_j\beta_{ij}\hat{n}_{Bj}>0.
+\end{equation}
+This set of conditions is linearly independent. Let the number of such
+boundary points be denoted by $n_B\leq\nsp$. Then the set of
+conditions (\ref{Jansen}) will have rank $n_B\leq\nu\leq\nsp$ (the
+number of linearly independent conditions), so the system has at
+most probability $2^{-\nsp-\nu}$ of satisfying Jansen's  permanence condition
+if the coefficients are chosen uniformly at random. As stability is
+also sufficient for permanence, the probability lies between
+$4^{-\nsp}$ and $2^{-\nsp-\nu}$.
+
+Another rather important property is {\em resistance to
+invasion}.\cite{Case91} Consider a boundary equilibrium
+$\hat{\bn}_B$. If it is proof against invasion from the missing
+species, then the full system cannot be permanent. For the boundary
+points that miss a single species, this implies that condition
+(\ref{single-deficiency}) is necessarily satisfied for permanence,
+along with  (\ref{positive species}). The probability of
+permanence is then bounded above by $2^{-\nsp-n_B}$.
+
+Thus whilst a randomly selected ecology is more likely to be permanent
+than to have a stable equilibrium, the likelihood decreases
+exponentially with increase in species number.
+
+\subsection{Feedback Loops, Determinant Bounds, and the Evolved Critical Curve}
+
+While an unconditioned random interaction matrix satisfies Jansen's permanence criterion with probability decaying exponentially in $n_{\mathrm{sp}}$ (as shown above), an evolving EcoLab community is conditioned on surviving successive rounds of invasion and extinction filtering. We can connect this evolutionary filtering directly to the hyperbolic critical curve $n_{\mathrm{sp}}\sigma^2 \approx C_{\mathrm{crit}}$ observed in Figure~1 by examining the normalized interaction matrix and its feedback loop expansion.
+
+Define the symmetrically normalized interaction matrix $M$ with entries
+\begin{equation}
+M_{ij} = \frac{\beta_{ij}}{\sqrt{\beta_{ii}\beta_{jj}}},
+\end{equation}
+so that $M_{ii} = -1$ and the connectivity parameter (12) is simply the off-diagonal second moment $\sigma^2 = \frac{1}{n_{\mathrm{sp}}(n_{\mathrm{sp}}-1)}\sum_{i\neq j} M_{ij}^2$. Writing $M = -I + A$, where $A$ is the zero-diagonal matrix of normalized interspecific interactions, the Brouwer degree / topological index theorem for dissipative Lotka--Volterra systems \cite{Hofbauer-etal87,Allesina2012} establishes a strict necessary condition for permanence:
+\begin{equation}
+(-1)^{n_{\mathrm{sp}}} \det(\bbeta) > 0 \iff \det(-M) = \det(I - A) > 0.
+\end{equation}
+
+Expanding $\det(I - A)$ in terms of disjoint directed cycles (feedback loops) $C_1, \dots, C_m$ of the food web yields
+\begin{equation}
+\det(I - A) = 1 - \sum_{i < j} A_{ij}A_{ji} - \sum_{\mathrm{3-cycles}} A_{ij}A_{jk}A_{ki} + \sum_{\substack{\mathrm{disjoint}\\\mathrm{2-cycles}}} (A_{ij}A_{ji})(A_{kl}A_{lk}) - \cdots
+\end{equation}
+In this loop expansion, self-regulation ($M_{ii} = -1$) provides the baseline $+1$. Negative feedback loops ($\prod_{e \in C} A_e < 0$, such as predator-prey pairs $A_{ij}A_{ji} < 0$) enter with a positive sign and increase $\det(-M)$, whereas positive feedback loops ($\prod_{e \in C} A_e > 0$, such as mutualistic or strongly competitive pairs) subtract from $\det(-M)$ and drive the system toward a feasibility or saddle-node collapse ($\det(-M) \to 0^+$).
+
+To evaluate how pairwise loop structure shifts the critical boundary in the $(n_{\mathrm{sp}}, \sigma^2)$ plane, define the pairwise interaction symmetry correlation
+\begin{equation}
+\eta = \frac{\sum_{i \neq j} A_{ij}A_{ji}}{\sum_{i \neq j} A_{ij}^2} \in [-1, 1].
+\end{equation}
+
+%When the spectral radius of $A$ is less than unity, Mercator's trace--log expansion gives
+%\begin{equation}
+%\ln \det(-M) = \operatorname{Tr} \ln(I - A) = -\sum_{k=1}^{\infty} \frac{1}{k}\operatorname{Tr}(A^k).
+%\end{equation}
+%Because $A_{ii} = 0$, $\operatorname{Tr}(A) = 0$, while the leading
+%two-loop term is $\operatorname{Tr}(A^2) = \eta\,
+%n_{\mathrm{sp}}(n_{\mathrm{sp}}-1)\sigma^2 \approx \eta\,
+%n_{\mathrm{sp}}^2 \sigma^2$.
+
+\begin{equation} 
+\ln \det(-M) = \ln\prod_{\lambda\in\sigma(A)}(1-\lambda) = \sum_{\lambda\in\sigma(A)} \ln (1-\lambda)
+\end{equation}
+where $\sigma(A)$ is the spectrum of A.
+
+For large \nsp, Girko's elliptic law\cite{Girko86} states
+that the eigenvalues of $A$ are distributed uniformly inside an
+ellipse $E$ in the complex plane with real semi-axis $a =
+\sigma\sqrt{\nsp}(1 + \eta)$ and imaginary semi-axis $b =
+\sigma\sqrt{\nsp}(1 - \eta)$.
+
+Thefore, 
+\begin{equation} 
+  \ln \det(-M) \approx \int_E  \ln(1-\lambda)d\lambda,
+\end{equation}
+which can be integrated by Green's theorem
+\begin{equation}\label{Greens}
+  \int_E  \ln(1-\lambda)d\lambda = -\oint_{\partial E'}
+  \lambda\ln\lambda d\lambda + \int_{E'}d\lambda,
+\end{equation}
+where $E'$ is the ellipse centred on 1. If the real semi-axis $a$ is
+less than 1, then $E'$ is contained entirely in the positive half
+plane, and so by Cauchy's theorem, the first term vanishes, and the
+second term is just equal to the area of the ellipse:
+\begin{equation}
+  \ln\det(-M) = \pi\sigma^2\nsp^2(1-\eta^2).
+\end{equation}
+
+If $a\ge1$, then the boundary integral's interand has a branch cut,
+leading to a purely imaginary first term, corresponding to the determinant being
+negative. The critical surface, for when $a=1$, is then:
+\begin{equation}
+  \nsp\sigma^2 = \frac{1}{(1+\eta^2)}
+\end{equation}
+
+\nsp should rescaled by $\sqrt{1 -
+  \bar{\rho}}$ when parent--offspring mutations induce an average row
+correlation $\bar{\rho} > 0$, leading to
+
+\begin{equation}
+n_{\mathrm{sp}}\sigma^2 = C_{\mathrm{crit}} \approx \frac{1}{(1 + \eta)^2 (1 - \bar{\rho})}.
+\end{equation}
+
+
+
+This expression explains why evolved EcoLab communities sustain diversity--connectivity products far above May's unconditioned threshold $n_{\mathrm{sp}}\sigma^2 = 1$:
+\begin{enumerate}
+    \item \emph{Selection-driven predator--prey enrichment ($\eta < 0$):} Although new off-diagonal links are generated independently with zero expected symmetry correlation ($\eta_{\mathrm{birth}} = 0$), mutants that introduce strong positive feedback loops ($A_{ij}A_{ji} > 0$) erode $\det(-M)$ and trigger extinction avalanches. Surviving communities are therefore selectively enriched in negative feedback loops ($\eta < 0$), which exponentially buffers $\det(-M) \gg 1$ and suppresses the real spectral edge $a$.
+    \item \emph{Phylogenetic niche correlation ($\bar{\rho} > 0$):} Because offspring inherit mutated parameters from extant parents, closely related species exhibit correlated interaction rows ($\bar{\rho} > 0$), reducing the effective number of independent degrees of freedom to $n_{\mathrm{eff}} = n_{\mathrm{sp}}(1 - \bar{\rho})$.
+    \item \emph{Oscillatory extinctions near the boundary:} While
+      $\eta < 0$ shrinks the real semi-axis $a$, it simultaneously
+      stretches the imaginary semi-axis $b =
+      \sigma\sqrt{n_{\mathrm{sp}}}(1 - \eta)$. Consequently, as
+      evolution pushes $n_{\mathrm{sp}}\sigma^2$ toward
+      $C_{\mathrm{crit}}$, complex eigenvalues cross the imaginary
+      axis first, generating large-amplitude limit cycles that drive
+      species densities below the discrete integer extinction
+      threshold ($n_i < 1$, \S2) and trigger self-organized extinction
+      avalanches. Even though $\mathrm{det(-M)}$ is positive, it is
+      not sufficient to guarantee permanence.
+\end{enumerate}
+
+\subsection{Criticality}
+
+The EcoLab model does exhibit a similar critical critical
 surface to (\ref{May-criterion}). Figure \ref{nsp-connectivity} shows
-a typical run with specialisation\cite{Standish02}.
+a typical run with specialisation ($g=-0.5$).
 
 \begin{figure}
-  \includegraphics{conn-div.eps}
-  \caption{Connectivity vs Diversity for with $g=-0.9$. The dashed curve is $8/D$.}
+  \resizebox{\textwidth}{!}{
+    \includegraphics{nsp-conn.eps}
+    \includegraphics{nsp-times-conn.eps}
+    }
+  \caption{Diversity and connectivity for a run with $g=-0.5$ and $\mu_\mathrm{max}=10^{-3}$. Over
+    time, connectivity declines, and diversity increases. On the left
+    shows diversity plotted against connectivity. On the right shows
+    the product of diversity and connectivity, showing a general
+    trend towards greater complexity as the system evolves. Most of the
+    time, the systems remains bounded by $30/n_\mathrm{sp}$, but will
+    occasionally overshoot the critical surface prior to a large
+    exticntion event.}
   \label{nsp-connectivity}
 \end{figure}
+
+
 
 %% Todo - how does the nsp-conn curve change as a function of g?
 
@@ -388,7 +552,51 @@ to a power of the area occupied by the ecosystem:
 \end{equation}
 where $z$ is typically around 0.27.\cite{?}
 
+\subsection{Derivation of the Species--Area Exponent from Spatial Criticality}
 
+In the spatial EcoLab model (\S10), an $N \times M$ lattice of area $A = NM$ is coupled via a discrete von Neumann Laplacian migration operator with migration rate $\eta$ (denoted $\eta$ in \S7.4). While the interaction matrix $\boldsymbol{\beta}$ and growth rates $\mathbf{r}$ are global across the lattice, species densities $\mathbf{n}^{(c)}$ vary from cell to cell ($c = 1, \dots, A$). We can extend the panmictic criticality bound $n_{\mathrm{sp}}\sigma^2 \approx C_{\mathrm{crit}}$ from \S4 to predict both the pre-factor and the scaling exponent $z$ of the MacArthur--Wilson species--area relation (16).
+
+Linearizing the spatial dynamics around a quasi-stationary state yields the $A n_{\mathrm{sp}} \times A n_{\mathrm{sp}}$ spatial Jacobian operator
+\begin{equation}
+\mathcal{J}_{\mathrm{spatial}} = I_A \otimes J_{\mathrm{local}} + \gamma\, L \otimes I_{n_{\mathrm{sp}}},
+\end{equation}
+where $J_{\mathrm{local}} = \operatorname{diag}(\hat{\mathbf{n}})\,\boldsymbol{\beta}$ governs intra-cell interactions and $L$ is the $A \times A$ discrete 2D von Neumann graph Laplacian with eigenvalues
+\begin{equation}
+\lambda_{k_x, k_y} = -\left(\sin^2\frac{\pi k_x}{N} + \sin^2\frac{\pi k_y}{M}\right) \in [-2, 0].
+\end{equation}
+In Fourier space, each spatial mode $\mathbf{k} = (k_x, k_y)$ shifts the diagonal damping of $J_{\mathrm{local}}$ by $-\eta|\lambda_{\mathbf{k}}|$. Balancing diffusive dispersal $\eta$ against the characteristic local ecological turnover rate $\bar{\alpha} = \langle |\beta_{ii}|\hat{n}_i \rangle$ defines a spatial correlation length (the radius of an ecologically coupled patch):
+\begin{equation}
+\xi(\eta) = \sqrt{\frac{\eta}{\bar{\alpha}}}.
+\end{equation}
+
+In the full spatial community, two species only compete or interact directly where their spatial distributions overlap. Across an area $A$, a species' diffusive neighborhood spans an effective correlated area $A_{\mathrm{eff}}(A, \eta)$, reducing the effective number of globally coupled degrees of freedom in the elliptic-law criticality condition to
+\begin{equation}
+n_{\mathrm{eff}} = n_{\mathrm{sp}}(1 - \bar{\rho})\,\frac{A_{\mathrm{eff}}(A, \eta)}{A}.
+\end{equation}
+Applying the critical stability boundary $n_{\mathrm{eff}}\sigma^2 = (1 + \eta)^{-2}$ gives the regional diversity as a function of lattice area $A$:
+\begin{equation}
+n_{\mathrm{sp}}(A, \eta) = \frac{1}{\sigma^2 (1 + \eta)^2 (1 - \bar{\rho})} \cdot \frac{A}{A_{\mathrm{eff}}(A, \eta)}.
+\end{equation}
+
+To obtain a closed-form crossover expression for $A_{\mathrm{eff}}(A, \eta)$, note that on a 2D lattice of area $A$, diffusive coupling saturates at single-cell isolation ($A_{\mathrm{eff}} \to 1$) when $\xi \ll 1$, approaches full panmictic mixing ($A_{\mathrm{eff}} \to A$) when $\xi \gg \sqrt{A}$, and spreads diffusively across an area scaling as $\pi \xi^2$ in the intermediate regime ($1 \ll \xi \ll \sqrt{A}$). A smooth Pad\'e interpolation capturing all three limits is
+\begin{equation}
+A_{\mathrm{eff}}(A, \eta) = \frac{1 + \pi \xi(\eta)^2}{1 + \frac{\pi \xi(\eta)^2}{A}} = \frac{1 + \pi (\eta / \bar{\alpha})}{1 + \frac{\pi (\eta / \bar{\alpha})}{A}},
+\end{equation}
+which yields the regional diversity curve
+\begin{equation}
+n_{\mathrm{sp}}(A, \eta) = \frac{C_{\mathrm{crit}}}{1 + \pi(\eta/\bar{\alpha})} \left(A + \pi\frac{\eta}{\bar{\alpha}}\right), \qquad C_{\mathrm{crit}} = \frac{1}{\sigma^2 (1 + \eta)^2 (1 - \bar{\rho})}.
+\end{equation}
+Evaluating the local logarithmic slope $z(A, \eta) = \frac{\partial \ln n_{\mathrm{sp}}}{\partial \ln A}$ gives an explicit prediction for the MacArthur--Wilson species--area exponent:
+\begin{equation}
+z(A, \eta) = \frac{A}{A + \pi(\eta/\bar{\alpha})} = \frac{1}{1 + \frac{\pi \eta}{\bar{\alpha} A}}.
+\end{equation}
+
+This formula makes three direct predictions for spatial EcoLab experiments:
+\begin{enumerate}
+    \item \emph{Limiting exponents:} As migration vanishes ($\eta \to 0$), $z \to 1$ and diversity scales linearly with area ($n_{\mathrm{sp}} = C_{\mathrm{crit}} A$) as each cell evolves into an independent ecosystem. In the panmictic limit ($\eta \to \infty$), $z \to 0$ and diversity collapses to the single-cell bound $n_{\mathrm{sp}} = C_{\mathrm{crit}}$.
+    \item \emph{Intermediate MacArthur--Wilson scaling:} At intermediate migration rates where the diffusive coupling area $\pi(\eta/\bar{\alpha})$ is comparable to the lattice area $A$ (specifically $\pi\eta / (\bar{\alpha} A) \approx 2.7$), the effective exponent matches the empirical island-biogeography value $z \approx 0.27$.
+    \item \emph{Decoupling of interaction structure from spatial slope:} The interaction parameters $(\sigma^2, \eta, \bar{\rho})$ enter exclusively through the vertical pre-factor $C_{\mathrm{crit}}$, whereas the species--area exponent $z$ is governed by the dimensionless dispersal-to-turnover ratio $\eta / (\bar{\alpha} A)$ (and, at very low $\eta$, the speciation rate $\mu_{\max}$). Rescaling measured diversity by $n_{\mathrm{sp}} / C_{\mathrm{crit}}$ should therefore collapse spatial runs with different connectivity or specialization bias onto a single curve parameterized by $\eta / \bar{\alpha}$.
+\end{enumerate}
 
 \section{Input Parameters}\label{input parameters}
 
