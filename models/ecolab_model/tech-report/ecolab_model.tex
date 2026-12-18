@@ -432,18 +432,18 @@ second term is just equal to the area of the ellipse:
   \ln\det(-M) = \pi\sigma^2\nsp^2(1-\eta^2).
 \end{equation}
 
-If $a\ge1$, then the boundary integral's interand has a branch cut,
+If $a\ge1$, then the boundary integral's integrand has a branch cut,
 leading to a purely imaginary first term, corresponding to the determinant being
 negative. The critical surface, for when $a=1$, is then:
 \begin{equation}
-  \nsp\sigma^2 = \frac{1}{(1+\eta^2)}
+  \nsp\sigma^2 = \frac{1}{(1+\eta)^2}
 \end{equation}
 
 \nsp should rescaled by $1 - \bar{\rho}$ to an effective diversity
 $n_\mathrm{eff}=\nsp(1 - \bar{\rho})$ when parent-offspring mutations
 induce an average row correlation $\bar{\rho} > 0$, leading to
 \begin{equation}
-n_{\mathrm{sp}}\sigma^2 = C_{\mathrm{crit}} \approx \frac{1}{(1 + \eta^2) (1 - \bar{\rho})}.
+n_{\mathrm{sp}}\sigma^2 = C_{\mathrm{crit}} \approx \frac{1}{(1 + \eta)^2 (1 - \bar{\rho})}.
 \end{equation}
 
 
@@ -563,48 +563,105 @@ $n_{\mathrm{sp}}\sigma^2 \approx C_{\mathrm{crit}}$ from \S4 to
 predict both the pre-factor and the scaling exponent $z$ of the
 MacArthur-Wilson species-area relation (16).
 
-Linearizing the spatial dynamics around a quasi-stationary state
-yields the $A n_{\mathrm{sp}} \times A n_{\mathrm{sp}}$ spatial
-Jacobian operator, for uniform migration rate $\gamma_i=\gamma$.
-\begin{equation}
-\mathcal{J}_{\mathrm{spatial}} = I_A \otimes J_{\mathrm{local}} + \gamma\, L \otimes I_{n_{\mathrm{sp}}},
-\end{equation}
-where $J_{\mathrm{local}} = \operatorname{diag}(\hat{\mathbf{n}})\,\boldsymbol{\beta}$ governs intra-cell interactions and $L$ is the $A \times A$ discrete 2D von Neumann graph Laplacian with eigenvalues
-\begin{equation}
-\lambda_{k_x, k_y} = -4\left(\sin^2\frac{\pi k_x}{2N} + \sin^2\frac{\pi k_y}{2M}\right) \in [-8, 0].
-\end{equation}
-In Fourier space, each spatial mode $\mathbf{k} = (k_x, k_y)$ shifts the diagonal damping of $J_{\mathrm{local}}$ by $-\gamma|\lambda_{\mathbf{k}}|$. Balancing diffusive dispersal $\gamma$ against the characteristic local ecological turnover rate $\bar{\alpha} = \langle |\beta_{ii}|\hat{n}_i \rangle$ defines a spatial correlation length (the radius of an ecologically coupled patch):
-\begin{equation}
-\xi(\gamma) = \sqrt{\frac{\gamma}{\bar{\alpha}}}.
-\end{equation}
+\paragraph{The augmented system.}
+Let $S$ be the regional species pool (the quantity $n_{\mathrm{sp}}$ in
+the species--area relation), and let each species occupy a fraction
+$\varphi$ of the $A$ cells, so that a cell holds on average
+$n_c=\varphi \nsp$ species. Only occupied (species, cell) pairs are
+dynamical variables, so the augmented interaction matrix has dimension
+$\nsp' = A\,n_c$. Its diagonal blocks are the normalised interaction
+matrix $A$ restricted to the species present in a cell (not to be
+confused with the lattice area), and the blocks coupling von Neumann
+neighbouring cells are diagonal matrices $\xi$, coupling a species to
+itself in the adjacent cell. The entries $\xi_i$ depend on the migration
+rate $\gamma$ (\S\ref{migrate}) and, in general, on the species; the
+function $\xi(\gamma)$ is to be determined by linearising about the
+local equilibria, and below $\xi^2$ denotes the mean square of the
+$\xi_i$ over species.
 
-In the full spatial community, two species only compete or interact directly where their spatial distributions overlap. Across an area $A$, a species' diffusive neighborhood spans an effective correlated area $A_{\mathrm{eff}}(A, \gamma)$, reducing the effective number of globally coupled degrees of freedom in the elliptic-law criticality condition to
-\begin{equation}
-n_{\mathrm{eff}} = n_{\mathrm{sp}}(1 - \bar{\rho})\,\frac{A_{\mathrm{eff}}(A, \gamma)}{A}.
+Applying the argument of \S4 to the augmented matrix $A'$ gives the
+critical surface
+\begin{equation}\label{augmented-critical}
+  \nsp'\sigma'^2 = \frac{1}{(1+\eta')^2}.
 \end{equation}
-Applying the critical stability boundary $n_{\mathrm{eff}}\sigma^2 = (1 + \gamma)^{-2}$ gives the regional diversity as a function of lattice area $A$:
+It is convenient to write $\nsp'\sigma'^2$ as a row sum of squared
+entries, $\nsp'\sigma'^2=T+N$, where $T$ is the contribution of the
+within-cell block and $N$ that of the neighbour couplings. Inter-row
+correlation $\bar\rho$ (\S4) reduces the number of independent
+within-cell interactions to $n_c(1-\bar\rho)$, so
 \begin{equation}
-n_{\mathrm{sp}}(A, \gamma) = \frac{1}{\sigma^2 (1 + \gamma)^2 (1 - \bar{\rho})} \cdot \frac{A}{A_{\mathrm{eff}}(A, \gamma)}.
+  T = n_c(1-\bar\rho)\,\sigma^2,\qquad N = 4q\,\xi^2,
 \end{equation}
+where $q$ is the probability that a neighbouring cell is also occupied
+by a species already present in a given cell (unoccupied neighbours
+contribute no entry). The symmetric neighbour couplings
+($\xi_{cc'}=\xi_{c'c}$) contribute fully to the pair correlation, so
+\begin{equation}
+  \eta' = \frac{T\eta + N}{T+N},\qquad
+  1+\eta' = \frac{T(1+\eta)+2N}{T+N}.
+\end{equation}
+(In terms of per-entry moments, $\sigma'^2=(T+N)/\nsp'$, i.e.\
+$\sigma'^2 = \sigma^2/A + 4q\xi^2/\nsp'$ up to the factor
+$1-\bar\rho$.) Substituting into (\ref{augmented-critical}) gives
+$\left(T(1+\eta)+2N\right)^2 = T+N$. With $v=T(1+\eta)+2N$ this is the
+quadratic $v^2 - v/(1+\eta) + N(1-\eta)/(1+\eta)=0$, whose root
+continuous with the uncoupled case $N=0$ is
+\begin{equation}\label{Tcrit}
+  n_c = \frac{C_0}{1-\bar\rho}\,\tau(x),\qquad
+  \tau(x)=\frac{1+\sqrt{1-4(1-\eta)x}}{2}-2x,\qquad x = N(1+\eta),
+\end{equation}
+with $C_0 = 1/(\sigma^2(1+\eta)^2)$ the single-cell critical diversity of
+\S4, so that $x=0$ (no migration, or no co-occupied neighbours)
+recovers the panmictic bound. For weak coupling,
+$\tau\approx1-(3-\eta)x$: the symmetric neighbour couplings add
+variance and positive feedback, so migration {\em lowers} the critical
+diversity per cell. The root is real only for $4(1-\eta)x\le1$; beyond
+that, migration coupling alone drives the real spectral edge past 1
+and no permanent community exists at any $n_c$.
 
-To obtain a closed-form crossover expression for $A_{\mathrm{eff}}(A, \gamma)$, note that on a 2D lattice of area $A$, diffusive coupling saturates at single-cell isolation ($A_{\mathrm{eff}} \to 1$) when $\xi \ll 1$, approaches full panmictic mixing ($A_{\mathrm{eff}} \to A$) when $\xi \gg \sqrt{A}$, and spreads diffusively across an area scaling as $\pi \xi^2$ in the intermediate regime ($1 \ll \xi \ll \sqrt{A}$). A smooth Pad\'e interpolation capturing all three limits is
+\paragraph{Occupancy and the species--area relation.}
+Let $a$ be the number of cells over which a species spreads on an
+unbounded lattice (set by dispersal and speciation). On a lattice of
+area $A$ the occupied area cannot exceed $A$; the interpolation
 \begin{equation}
-A_{\mathrm{eff}}(A, \gamma) = \frac{1 + \pi \xi(\gamma)^2}{1 + \frac{\pi \xi(\gamma)^2}{A}} = \frac{1 + \pi (\gamma / \bar{\alpha})}{1 + \frac{\pi (\gamma / \bar{\alpha})}{A}},
+  a_{\mathrm{eff}}(A) = \frac{aA}{A+a},\qquad
+  \varphi = \frac{a_{\mathrm{eff}}}{A} = \frac{a}{A+a}
 \end{equation}
-which yields the regional diversity curve
-\begin{equation}
-n_{\mathrm{sp}}(A, \gamma) = \frac{C_{\mathrm{crit}}}{1 + \pi(\gamma/\bar{\alpha})} \left(A + \pi\frac{\gamma}{\bar{\alpha}}\right), \qquad C_{\mathrm{crit}} = \frac{1}{\sigma^2 (1 + \gamma)^2 (1 - \bar{\rho})}.
-\end{equation}
-Evaluating the local logarithmic slope $z(A, \gamma) = \frac{\partial \ln n_{\mathrm{sp}}}{\partial \ln A}$ gives an explicit prediction for the MacArthur--Wilson species--area exponent:
-\begin{equation}
-z(A, \gamma) = \frac{A}{A + \pi(\gamma/\bar{\alpha})} = \frac{1}{1 + \frac{\pi \gamma}{\bar{\alpha} A}}.
-\end{equation}
+has the correct limits ($a_{\mathrm{eff}}\to A$ for $A\ll a$ and
+$\to a$ for $A\gg a$). The regional diversity is then
+$S = n_c/\varphi = n_c\,(A+a)/a$, with $n_c$ given by (\ref{Tcrit}). A
+patch of $a_{\mathrm{eff}}$ cells has a boundary fraction of order
+$a_{\mathrm{eff}}^{-1/2}$, so we take $q = 1-a_{\mathrm{eff}}^{-1/2}$
+(an isolated single cell has $q=0$ and no neighbour coupling).
 
-This formula makes three direct predictions for spatial EcoLab experiments:
+The species--area exponent is $z=d\ln S/d\ln A$. Using
+$d\ln a_{\mathrm{eff}}/d\ln A = a/(A+a)$,
+\begin{equation}\label{z-result}
+  z = \frac{A}{A+a} + \frac{a}{A+a}\,\epsilon,\qquad
+  \epsilon = \frac{d\ln n_c}{d\ln a_{\mathrm{eff}}}
+  = -\frac{x\left[(1-\eta)/\sqrt{1-4(1-\eta)x}+2\right]}
+          {2\,\tau(x)\left(\sqrt{a_{\mathrm{eff}}}-1\right)}.
+\end{equation}
+This has the following consequences:
 \begin{enumerate}
-    \item \emph{Limiting exponents:} As migration vanishes ($\gamma \to 0$), $z \to 1$ and diversity scales linearly with area ($n_{\mathrm{sp}} = C_{\mathrm{crit}} A$) as each cell evolves into an independent ecosystem. In the panmictic limit ($\gamma \to \infty$), $z \to 0$ and diversity collapses to the single-cell bound $n_{\mathrm{sp}} = C_{\mathrm{crit}}$.
-    \item \emph{Intermediate MacArthur--Wilson scaling:} At intermediate migration rates where the diffusive coupling area $\pi(\gamma/\bar{\alpha})$ is comparable to the lattice area $A$ (specifically $\pi\gamma / (\bar{\alpha} A) \approx 2.7$), the effective exponent matches the empirical island-biogeography value $z \approx 0.27$.
-    \item \emph{Decoupling of interaction structure from spatial slope:} The interaction parameters $(\sigma^2, \gamma, \bar{\rho})$ enter exclusively through the vertical pre-factor $C_{\mathrm{crit}}$, whereas the species--area exponent $z$ is governed by the dimensionless dispersal-to-turnover ratio $\gamma / (\bar{\alpha} A)$ (and, at very low $\gamma$, the speciation rate $\mu_{\max}$). Rescaling measured diversity by $n_{\mathrm{sp}} / C_{\mathrm{crit}}$ should therefore collapse spatial runs with different connectivity or specialization bias onto a single curve parameterized by $\gamma / \bar{\alpha}$.
+  \item \emph{Weak migration} ($x\ll1$): $\epsilon\to0$ and
+    $z = A/(A+a)$. Occupancy alone gives a saturating species--area
+    curve: $z\to0$ for $A\ll a$, where every species is present
+    everywhere and $S\to n_c$, and $z\to1$ for $A\gg a$, where each
+    cell is an independent community and diversity grows linearly with
+    area. The intermediate exponent $z\approx0.27$ is reached at
+    $A\approx0.37\,a$.
+  \item \emph{Strong migration:} larger ranges mean more co-occupied
+    neighbours, which lowers the critical diversity per cell, so
+    $\epsilon<0$ and $z$ is {\em reduced} below $A/(A+a)$. Since
+    $x\propto q\,\xi^2$, the reduction grows with the neighbour
+    coupling $\xi(\gamma)$, and diverges as $4(1-\eta)x\to1$, where
+    migration alone destabilises the community.
+  \item \emph{Interaction structure:} $\sigma^2$, $\eta$ and $\bar\rho$
+    enter the pre-factor $C_0/(1-\bar\rho)$ in (\ref{Tcrit}), and
+    $\eta$ also sets the size of the migration correction through
+    $\tau(x)$. The slope is otherwise controlled by the range $a$
+    relative to the lattice area $A$.
 \end{enumerate}
 
 \section{Input Parameters}\label{input parameters}
