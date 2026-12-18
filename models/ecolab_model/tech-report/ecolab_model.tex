@@ -439,12 +439,11 @@ negative. The critical surface, for when $a=1$, is then:
   \nsp\sigma^2 = \frac{1}{(1+\eta^2)}
 \end{equation}
 
-\nsp should rescaled by $\sqrt{1 -
-  \bar{\rho}}$ when parent--offspring mutations induce an average row
-correlation $\bar{\rho} > 0$, leading to
-
+\nsp should rescaled by $1 - \bar{\rho}$ to an effective diversity
+$n_\mathrm{eff}=\nsp(1 - \bar{\rho})$ when parent-offspring mutations
+induce an average row correlation $\bar{\rho} > 0$, leading to
 \begin{equation}
-n_{\mathrm{sp}}\sigma^2 = C_{\mathrm{crit}} \approx \frac{1}{(1 + \eta)^2 (1 - \bar{\rho})}.
+n_{\mathrm{sp}}\sigma^2 = C_{\mathrm{crit}} \approx \frac{1}{(1 + \eta^2) (1 - \bar{\rho})}.
 \end{equation}
 
 
@@ -552,50 +551,60 @@ to a power of the area occupied by the ecosystem:
 \end{equation}
 where $z$ is typically around 0.27.\cite{?}
 
-\subsection{Derivation of the Species--Area Exponent from Spatial Criticality}
+\subsection{Derivation of the Species-Area Exponent from Spatial Criticality}
 
-In the spatial EcoLab model (\S10), an $N \times M$ lattice of area $A = NM$ is coupled via a discrete von Neumann Laplacian migration operator with migration rate $\eta$ (denoted $\eta$ in \S7.4). While the interaction matrix $\boldsymbol{\beta}$ and growth rates $\mathbf{r}$ are global across the lattice, species densities $\mathbf{n}^{(c)}$ vary from cell to cell ($c = 1, \dots, A$). We can extend the panmictic criticality bound $n_{\mathrm{sp}}\sigma^2 \approx C_{\mathrm{crit}}$ from \S4 to predict both the pre-factor and the scaling exponent $z$ of the MacArthur--Wilson species--area relation (16).
+In the spatial EcoLab model (\S10), an $N \times M$ lattice of area
+$A = NM$ is coupled via a discrete von Neumann Laplacian migration
+operator with migration rate $\gamma$. While the interaction matrix
+\bbeta and growth rates \br are global across the lattice, species
+densities $\mathbf{n}^{(c)}$ vary from cell to cell
+($c = 1, \dots, A$). We can extend the panmictic criticality bound
+$n_{\mathrm{sp}}\sigma^2 \approx C_{\mathrm{crit}}$ from \S4 to
+predict both the pre-factor and the scaling exponent $z$ of the
+MacArthur-Wilson species-area relation (16).
 
-Linearizing the spatial dynamics around a quasi-stationary state yields the $A n_{\mathrm{sp}} \times A n_{\mathrm{sp}}$ spatial Jacobian operator
+Linearizing the spatial dynamics around a quasi-stationary state
+yields the $A n_{\mathrm{sp}} \times A n_{\mathrm{sp}}$ spatial
+Jacobian operator, for uniform migration rate $\gamma_i=\gamma$.
 \begin{equation}
 \mathcal{J}_{\mathrm{spatial}} = I_A \otimes J_{\mathrm{local}} + \gamma\, L \otimes I_{n_{\mathrm{sp}}},
 \end{equation}
 where $J_{\mathrm{local}} = \operatorname{diag}(\hat{\mathbf{n}})\,\boldsymbol{\beta}$ governs intra-cell interactions and $L$ is the $A \times A$ discrete 2D von Neumann graph Laplacian with eigenvalues
 \begin{equation}
-\lambda_{k_x, k_y} = -\left(\sin^2\frac{\pi k_x}{N} + \sin^2\frac{\pi k_y}{M}\right) \in [-2, 0].
+\lambda_{k_x, k_y} = -4\left(\sin^2\frac{\pi k_x}{2N} + \sin^2\frac{\pi k_y}{2M}\right) \in [-8, 0].
 \end{equation}
-In Fourier space, each spatial mode $\mathbf{k} = (k_x, k_y)$ shifts the diagonal damping of $J_{\mathrm{local}}$ by $-\eta|\lambda_{\mathbf{k}}|$. Balancing diffusive dispersal $\eta$ against the characteristic local ecological turnover rate $\bar{\alpha} = \langle |\beta_{ii}|\hat{n}_i \rangle$ defines a spatial correlation length (the radius of an ecologically coupled patch):
+In Fourier space, each spatial mode $\mathbf{k} = (k_x, k_y)$ shifts the diagonal damping of $J_{\mathrm{local}}$ by $-\gamma|\lambda_{\mathbf{k}}|$. Balancing diffusive dispersal $\gamma$ against the characteristic local ecological turnover rate $\bar{\alpha} = \langle |\beta_{ii}|\hat{n}_i \rangle$ defines a spatial correlation length (the radius of an ecologically coupled patch):
 \begin{equation}
-\xi(\eta) = \sqrt{\frac{\eta}{\bar{\alpha}}}.
-\end{equation}
-
-In the full spatial community, two species only compete or interact directly where their spatial distributions overlap. Across an area $A$, a species' diffusive neighborhood spans an effective correlated area $A_{\mathrm{eff}}(A, \eta)$, reducing the effective number of globally coupled degrees of freedom in the elliptic-law criticality condition to
-\begin{equation}
-n_{\mathrm{eff}} = n_{\mathrm{sp}}(1 - \bar{\rho})\,\frac{A_{\mathrm{eff}}(A, \eta)}{A}.
-\end{equation}
-Applying the critical stability boundary $n_{\mathrm{eff}}\sigma^2 = (1 + \eta)^{-2}$ gives the regional diversity as a function of lattice area $A$:
-\begin{equation}
-n_{\mathrm{sp}}(A, \eta) = \frac{1}{\sigma^2 (1 + \eta)^2 (1 - \bar{\rho})} \cdot \frac{A}{A_{\mathrm{eff}}(A, \eta)}.
+\xi(\gamma) = \sqrt{\frac{\gamma}{\bar{\alpha}}}.
 \end{equation}
 
-To obtain a closed-form crossover expression for $A_{\mathrm{eff}}(A, \eta)$, note that on a 2D lattice of area $A$, diffusive coupling saturates at single-cell isolation ($A_{\mathrm{eff}} \to 1$) when $\xi \ll 1$, approaches full panmictic mixing ($A_{\mathrm{eff}} \to A$) when $\xi \gg \sqrt{A}$, and spreads diffusively across an area scaling as $\pi \xi^2$ in the intermediate regime ($1 \ll \xi \ll \sqrt{A}$). A smooth Pad\'e interpolation capturing all three limits is
+In the full spatial community, two species only compete or interact directly where their spatial distributions overlap. Across an area $A$, a species' diffusive neighborhood spans an effective correlated area $A_{\mathrm{eff}}(A, \gamma)$, reducing the effective number of globally coupled degrees of freedom in the elliptic-law criticality condition to
 \begin{equation}
-A_{\mathrm{eff}}(A, \eta) = \frac{1 + \pi \xi(\eta)^2}{1 + \frac{\pi \xi(\eta)^2}{A}} = \frac{1 + \pi (\eta / \bar{\alpha})}{1 + \frac{\pi (\eta / \bar{\alpha})}{A}},
+n_{\mathrm{eff}} = n_{\mathrm{sp}}(1 - \bar{\rho})\,\frac{A_{\mathrm{eff}}(A, \gamma)}{A}.
+\end{equation}
+Applying the critical stability boundary $n_{\mathrm{eff}}\sigma^2 = (1 + \gamma)^{-2}$ gives the regional diversity as a function of lattice area $A$:
+\begin{equation}
+n_{\mathrm{sp}}(A, \gamma) = \frac{1}{\sigma^2 (1 + \gamma)^2 (1 - \bar{\rho})} \cdot \frac{A}{A_{\mathrm{eff}}(A, \gamma)}.
+\end{equation}
+
+To obtain a closed-form crossover expression for $A_{\mathrm{eff}}(A, \gamma)$, note that on a 2D lattice of area $A$, diffusive coupling saturates at single-cell isolation ($A_{\mathrm{eff}} \to 1$) when $\xi \ll 1$, approaches full panmictic mixing ($A_{\mathrm{eff}} \to A$) when $\xi \gg \sqrt{A}$, and spreads diffusively across an area scaling as $\pi \xi^2$ in the intermediate regime ($1 \ll \xi \ll \sqrt{A}$). A smooth Pad\'e interpolation capturing all three limits is
+\begin{equation}
+A_{\mathrm{eff}}(A, \gamma) = \frac{1 + \pi \xi(\gamma)^2}{1 + \frac{\pi \xi(\gamma)^2}{A}} = \frac{1 + \pi (\gamma / \bar{\alpha})}{1 + \frac{\pi (\gamma / \bar{\alpha})}{A}},
 \end{equation}
 which yields the regional diversity curve
 \begin{equation}
-n_{\mathrm{sp}}(A, \eta) = \frac{C_{\mathrm{crit}}}{1 + \pi(\eta/\bar{\alpha})} \left(A + \pi\frac{\eta}{\bar{\alpha}}\right), \qquad C_{\mathrm{crit}} = \frac{1}{\sigma^2 (1 + \eta)^2 (1 - \bar{\rho})}.
+n_{\mathrm{sp}}(A, \gamma) = \frac{C_{\mathrm{crit}}}{1 + \pi(\gamma/\bar{\alpha})} \left(A + \pi\frac{\gamma}{\bar{\alpha}}\right), \qquad C_{\mathrm{crit}} = \frac{1}{\sigma^2 (1 + \gamma)^2 (1 - \bar{\rho})}.
 \end{equation}
-Evaluating the local logarithmic slope $z(A, \eta) = \frac{\partial \ln n_{\mathrm{sp}}}{\partial \ln A}$ gives an explicit prediction for the MacArthur--Wilson species--area exponent:
+Evaluating the local logarithmic slope $z(A, \gamma) = \frac{\partial \ln n_{\mathrm{sp}}}{\partial \ln A}$ gives an explicit prediction for the MacArthur--Wilson species--area exponent:
 \begin{equation}
-z(A, \eta) = \frac{A}{A + \pi(\eta/\bar{\alpha})} = \frac{1}{1 + \frac{\pi \eta}{\bar{\alpha} A}}.
+z(A, \gamma) = \frac{A}{A + \pi(\gamma/\bar{\alpha})} = \frac{1}{1 + \frac{\pi \gamma}{\bar{\alpha} A}}.
 \end{equation}
 
 This formula makes three direct predictions for spatial EcoLab experiments:
 \begin{enumerate}
-    \item \emph{Limiting exponents:} As migration vanishes ($\eta \to 0$), $z \to 1$ and diversity scales linearly with area ($n_{\mathrm{sp}} = C_{\mathrm{crit}} A$) as each cell evolves into an independent ecosystem. In the panmictic limit ($\eta \to \infty$), $z \to 0$ and diversity collapses to the single-cell bound $n_{\mathrm{sp}} = C_{\mathrm{crit}}$.
-    \item \emph{Intermediate MacArthur--Wilson scaling:} At intermediate migration rates where the diffusive coupling area $\pi(\eta/\bar{\alpha})$ is comparable to the lattice area $A$ (specifically $\pi\eta / (\bar{\alpha} A) \approx 2.7$), the effective exponent matches the empirical island-biogeography value $z \approx 0.27$.
-    \item \emph{Decoupling of interaction structure from spatial slope:} The interaction parameters $(\sigma^2, \eta, \bar{\rho})$ enter exclusively through the vertical pre-factor $C_{\mathrm{crit}}$, whereas the species--area exponent $z$ is governed by the dimensionless dispersal-to-turnover ratio $\eta / (\bar{\alpha} A)$ (and, at very low $\eta$, the speciation rate $\mu_{\max}$). Rescaling measured diversity by $n_{\mathrm{sp}} / C_{\mathrm{crit}}$ should therefore collapse spatial runs with different connectivity or specialization bias onto a single curve parameterized by $\eta / \bar{\alpha}$.
+    \item \emph{Limiting exponents:} As migration vanishes ($\gamma \to 0$), $z \to 1$ and diversity scales linearly with area ($n_{\mathrm{sp}} = C_{\mathrm{crit}} A$) as each cell evolves into an independent ecosystem. In the panmictic limit ($\gamma \to \infty$), $z \to 0$ and diversity collapses to the single-cell bound $n_{\mathrm{sp}} = C_{\mathrm{crit}}$.
+    \item \emph{Intermediate MacArthur--Wilson scaling:} At intermediate migration rates where the diffusive coupling area $\pi(\gamma/\bar{\alpha})$ is comparable to the lattice area $A$ (specifically $\pi\gamma / (\bar{\alpha} A) \approx 2.7$), the effective exponent matches the empirical island-biogeography value $z \approx 0.27$.
+    \item \emph{Decoupling of interaction structure from spatial slope:} The interaction parameters $(\sigma^2, \gamma, \bar{\rho})$ enter exclusively through the vertical pre-factor $C_{\mathrm{crit}}$, whereas the species--area exponent $z$ is governed by the dimensionless dispersal-to-turnover ratio $\gamma / (\bar{\alpha} A)$ (and, at very low $\gamma$, the speciation rate $\mu_{\max}$). Rescaling measured diversity by $n_{\mathrm{sp}} / C_{\mathrm{crit}}$ should therefore collapse spatial runs with different connectivity or specialization bias onto a single curve parameterized by $\gamma / \bar{\alpha}$.
 \end{enumerate}
 
 \section{Input Parameters}\label{input parameters}
