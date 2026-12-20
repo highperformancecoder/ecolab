@@ -43,7 +43,7 @@ from ecolab import ecolabHome
 #ecolab.updateConnectionPlot()
 
 out=open('nsp-connectivity',"w")
-print("#nsp connectivity",file=out,flush=True)
+print("#t nsp connectivity symmetry rowCorrelation",file=out,flush=True)
 extinctionCascades=[]
 
 lifetimes=open('lifetimes','w')
@@ -60,11 +60,13 @@ def step():
     lifetimes.flush()
     ecolab.condense()
     conn=ecolab.connectivity()
+    symm=ecolab.symmetry()
+    rho=ecolab.rowCorrelation()
     nsp=len(ecolab.species)
     statusBar.configure(text='t=%e nsp=%d'%(ecolab.tstep(), nsp))
     if ecolab.tstep()<20000: return
-    print(ecolab.tstep(),nsp,conn,extinctions,b4ExtConn-b4mutConn,conn-b4ExtConn)
-    print(ecolab.tstep(),nsp,conn,extinctions,b4ExtConn-b4mutConn,b4ExtConn-conn,file=out,flush=True)
+    print(ecolab.tstep(),nsp,conn,symm,rho,nsp*conn*(1+symm)**2*(1-rho))
+    print(ecolab.tstep(),nsp,conn,symm,rho,file=out,flush=True)
     #plot('No. species',ecolab.tstep(),nsp)
     #plot('Connectivity',ecolab.tstep(),[ecolab.connectivity(),mutConn-extConn])
     #    #plot('Density',ecolab.tstep(),ecolab.density(), pens=ecolab.species())
