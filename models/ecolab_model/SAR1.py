@@ -12,8 +12,6 @@ from math import sqrt
 # we want initialisation to be identical across all processes
 #randomSeed(1)
 
-numReplicants=1000
-
 # we want the array operations to have a different seed across processes
 array_urand.seed(int(1024*random()))
 
@@ -35,10 +33,13 @@ migration=float(sys.argv[1])
 # for this experiment, do not mutate mutation or migration rates
 ecolab.fixMutation(True)
 ecolab.fixMigration(True)
+# drive speciation via specialisation bias
+ecolab.gen_bias(-0.5)
 
+out=open('SAR.csv',"a")
 print("Replicate, Area, Max mutation, Init. Mig, Init. num sp, Mutation rate, Migration rate, Number of species, Interaction strength^2",flush=True)
 for A in [1, 2, 4, 6, 9, 12, 16]:
-    for mut_max in [1e-3]:
+    for mut_max in [1e-5]:
             for nsp in [100]:
                 ecolab.tstep(0)
                 ecolab.last_mig_tstep(0)
@@ -74,9 +75,9 @@ for A in [1, 2, 4, 6, 9, 12, 16]:
                 for i in range(1000):
                     step()
 
-                for i in range(numReplicants):
-                    print(i, A, mut_max, migration, nsp, av(ecolab.mutation()), av(ecolab.migration()), len(ecolab.species), ecolab.connectivity(), flush=True,sep=',')
-                    for j in range(50):
+                while ecolab.tstep()<1e8:
+                    print(ecolab.tstep(), A, mut_max, migration, nsp, av(ecolab.mutation()), av(ecolab.migration()), len(ecolab.species), ecolab.connectivity(), flush=True,sep=',')
+                    for j in range(500):
                         step()
 
 

@@ -82,7 +82,7 @@ for A in [1, 2, 4, 6, 9, 12, 16]:
                 for i in range(1000):
                     step()
 
-                while ecolab.tstep()<1e6:
+                while ecolab.tstep()<1e8:
                     step()
                     print(ecolab.tstep(),A,mut_max, migration, nsp,end='\r')
                     print(ecolab.tstep(), A, mut_max, migration, nsp, av(ecolab.mutation()), av(ecolab.migration()), len(ecolab.species), ecolab.connectivity(), flush=True,sep=',',file=out)
