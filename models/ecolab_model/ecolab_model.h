@@ -68,6 +68,12 @@ struct ModelData
   double complexity() {return ::complexity(foodweb);}
   /// May criterion connectivity σ²
   Float connectivity() const;
+  /// pairwise interaction symmetry correlation η = Σ_{i≠j}A_ij A_ji / Σ_{i≠j}A_ij²,
+  /// where A_ij=β_ij/√(β_ii β_jj) is the normalised offdiagonal interaction matrix
+  Float symmetry() const;
+  /// mean row correlation ρ̄: the average over ordered pairs i≠j of the cosine
+  /// similarity of rows i and j of A (zero for rows with disjoint support)
+  Float rowCorrelation() const;
 };
 
 template <class E, class P> struct RoundArray; 

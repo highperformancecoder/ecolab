@@ -27,6 +27,9 @@ using array_ns::pcoord;
 #include "ecolab_epilogue.h"
 
 #include <atomic>
+#include <cmath>
+#include <unordered_map>
+#include <vector>
 
 using namespace classdesc;
 
@@ -350,6 +353,63 @@ Float ModelData::connectivity() const
   return sum(v)/(species.size()*(species.size()-1));
 }
 
+namespace
+{
+  // normalised offdiagonal entries A_ij=β_ij/√(β_ii β_jj)
+  array<Float> normalisedOffDiag(const sparse_mat<Float,ModelData::Allocator>& m)
+  {
+    array<Float> r(m.val.size());
+    for (size_t k=0; k<r.size(); ++k)
+      r[k]=m.val[k]/std::sqrt(m.diag[m.row[k]]*m.diag[m.col[k]]);
+    return r;
+  }
+}
+
+Float ModelData::symmetry() const
+{
+  auto a=normalisedOffDiag(interaction);
+  std::unordered_map<unsigned long long,Float> entries;
+  auto key=[](unsigned long long i, unsigned long long j) {return (i<<32)|j;};
+  for (size_t k=0; k<a.size(); ++k)
+    entries[key(interaction.row[k],interaction.col[k])]=a[k];
+  Float num=0, den=0;
+  for (size_t k=0; k<a.size(); ++k)
+    {
+      den+=a[k]*a[k];
+      auto t=entries.find(key(interaction.col[k],interaction.row[k]));
+      if (t!=entries.end()) num+=a[k]*t->second;
+    }
+  return den>0? num/den: 0;
+}
+
+Float ModelData::rowCorrelation() const
+{
+  size_t n=species.size();
+  if (n<2) return 0;
+  auto a=normalisedOffDiag(interaction);
+  std::vector<Float> norm2(n,0);
+  std::vector<std::vector<std::pair<unsigned,Float>>> byCol(n); // (row, A_row,col)
+  for (size_t k=0; k<a.size(); ++k)
+    {
+      norm2[interaction.row[k]]+=a[k]*a[k];
+      byCol[interaction.col[k]].emplace_back(interaction.row[k],a[k]);
+    }
+  // dot products of distinct rows: Σ_k A_ik A_jk, only nonzero where supports overlap
+  std::unordered_map<unsigned long long,Float> dot;
+  for (auto& col: byCol)
+    for (auto& x: col)
+      for (auto& y: col)
+        if (x.first<y.first)
+          dot[((unsigned long long)x.first<<32)|y.first]+=x.second*y.second;
+  Float sum=0;
+  for (auto& d: dot)
+    {
+      auto i=d.first>>32, j=d.first&0xffffffff;
+      if (norm2[i]>0 && norm2[j]>0)
+        sum+=2*d.second/std::sqrt(norm2[i]*norm2[j]); // both orderings
+    }
+  return sum/(n*(n-1));
+}
 
 /* do the offdiagonal mutations */
 void do_row_or_col(array<double>& tmp, Float range, Float minval, Float gdist, Float gen_bias)
