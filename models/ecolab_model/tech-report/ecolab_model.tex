@@ -564,8 +564,7 @@ predict both the pre-factor and the scaling exponent $z$ of the
 MacArthur-Wilson species-area relation (16).
 
 \paragraph{The augmented system.}
-Let $S$ be the regional species pool (the quantity $n_{\mathrm{sp}}$ in
-the species--area relation), and let each species occupy a fraction
+Let each species occupy a fraction
 $\varphi$ of the $A$ cells, so that a cell holds on average
 $n_c=\varphi \nsp$ species. Only occupied (species, cell) pairs are
 dynamical variables, so the augmented interaction matrix has dimension
@@ -574,7 +573,7 @@ matrix $A$ restricted to the species present in a cell (not to be
 confused with the lattice area), and the blocks coupling von Neumann
 neighbouring cells are diagonal matrices $\xi$, coupling a species to
 itself in the adjacent cell. The entries $\xi_i$ depend on the migration
-rate $\gamma$ (\S\ref{migrate}) and, in general, on the species; the
+rate $\gamma_i$ (\S\ref{migrate}) and, in general, on the species; the
 function $\xi(\gamma)$ is to be determined by linearising about the
 local equilibria, and below $\xi^2$ denotes the mean square of the
 $\xi_i$ over species.
@@ -594,25 +593,21 @@ within-cell interactions to $n_c(1-\bar\rho)$, so
 \end{equation}
 where $q$ is the probability that a neighbouring cell is also occupied
 by a species already present in a given cell (unoccupied neighbours
-contribute no entry). The symmetric neighbour couplings
-($\xi_{cc'}=\xi_{c'c}$) contribute fully to the pair correlation, so
+contribute no entry). The symmetric neighbour couplings contribute fully to the pair correlation, so
 \begin{equation}
   \eta' = \frac{T\eta + N}{T+N},\qquad
   1+\eta' = \frac{T(1+\eta)+2N}{T+N}.
 \end{equation}
 (In terms of per-entry moments, $\sigma'^2=(T+N)/\nsp'$, i.e.\
-$\sigma'^2 = \sigma^2/A + 4q\xi^2/\nsp'$ up to the factor
-$1-\bar\rho$.) Substituting into (\ref{augmented-critical}) gives
+$\sigma'^2 = \sigma^2(1-\bar\rho)/A + 4q\xi^2/\nsp'$.) Substituting into (\ref{augmented-critical}) gives
 $\left(T(1+\eta)+2N\right)^2 = T+N$. With $v=T(1+\eta)+2N$ this is the
 quadratic $v^2 - v/(1+\eta) + N(1-\eta)/(1+\eta)=0$, whose root
 continuous with the uncoupled case $N=0$ is
 \begin{equation}\label{Tcrit}
-  n_c = \frac{C_0}{1-\bar\rho}\,\tau(x),\qquad
+  n_c\sigma^2 = \varphi\nsp\sigma^2 = \frac{\tau(x)}{(1-\bar\rho)(1+\eta)^2},\qquad
   \tau(x)=\frac{1+\sqrt{1-4(1-\eta)x}}{2}-2x,\qquad x = N(1+\eta),
-\end{equation}
-with $C_0 = 1/(\sigma^2(1+\eta)^2)$ the single-cell critical diversity of
-\S4, so that $x=0$ (no migration, or no co-occupied neighbours)
-recovers the panmictic bound. For weak coupling,
+\end{equation} so that $x=0$ (no migration, or no co-occupied neighbours)
+recovers the panmictic bound for each cell. For weak coupling,
 $\tau\approx1-(3-\eta)x$: the symmetric neighbour couplings add
 variance and positive feedback, so migration {\em lowers} the critical
 diversity per cell. The root is real only for $4(1-\eta)x\le1$; beyond
@@ -629,12 +624,12 @@ area $A$ the occupied area cannot exceed $A$; the interpolation
 \end{equation}
 has the correct limits ($a_{\mathrm{eff}}\to A$ for $A\ll a$ and
 $\to a$ for $A\gg a$). The regional diversity is then
-$S = n_c/\varphi = n_c\,(A+a)/a$, with $n_c$ given by (\ref{Tcrit}). A
+$\nsp = n_c/\varphi = n_c\,(A+a)/a$, with $n_c$ given by (\ref{Tcrit}). A
 patch of $a_{\mathrm{eff}}$ cells has a boundary fraction of order
 $a_{\mathrm{eff}}^{-1/2}$, so we take $q = 1-a_{\mathrm{eff}}^{-1/2}$
 (an isolated single cell has $q=0$ and no neighbour coupling).
 
-The species--area exponent is $z=d\ln S/d\ln A$. Using
+The species-area exponent is $z=d\ln \nsp/d\ln A$. Using
 $d\ln a_{\mathrm{eff}}/d\ln A = a/(A+a)$,
 \begin{equation}\label{z-result}
   z = \frac{A}{A+a} + \frac{a}{A+a}\,\epsilon,\qquad
@@ -647,7 +642,7 @@ This has the following consequences:
   \item \emph{Weak migration} ($x\ll1$): $\epsilon\to0$ and
     $z = A/(A+a)$. Occupancy alone gives a saturating species--area
     curve: $z\to0$ for $A\ll a$, where every species is present
-    everywhere and $S\to n_c$, and $z\to1$ for $A\gg a$, where each
+    everywhere and $\nsp\to n_c$, and $z\to1$ for $A\gg a$, where each
     cell is an independent community and diversity grows linearly with
     area. The intermediate exponent $z\approx0.27$ is reached at
     $A\approx0.37\,a$.
@@ -658,7 +653,7 @@ This has the following consequences:
     coupling $\xi(\gamma)$, and diverges as $4(1-\eta)x\to1$, where
     migration alone destabilises the community.
   \item \emph{Interaction structure:} $\sigma^2$, $\eta$ and $\bar\rho$
-    enter the pre-factor $C_0/(1-\bar\rho)$ in (\ref{Tcrit}), and
+    enter in (\ref{Tcrit}), and
     $\eta$ also sets the size of the migration correction through
     $\tau(x)$. The slope is otherwise controlled by the range $a$
     relative to the lattice area $A$.
