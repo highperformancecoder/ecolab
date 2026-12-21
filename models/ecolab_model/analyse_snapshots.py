@@ -17,6 +17,32 @@ For each snapshot (.npz) report, with A_ij=beta_ij/sqrt(beta_ii beta_jj):
   eq_pos     fraction of species with positive interior equilibrium -beta^-1 r
   nstable    True if the interior equilibrium exists (all positive) and is stable
 
+Low-rank / structure diagnostics:
+
+  s1..s5     the five largest singular values of A (edge_A <= s1)
+  rho_eff    1 - neff/n: row redundancy implied by the participation ratio
+  prod_eff   neff sigma2 (1+eta)^2 -- eq (25) with n replaced by neff
+  hub_row    participation ratio of the row weights w_i=sum_j A_ij^2; much smaller
+             than n means a few rows carry most of the interaction strength (hubs)
+  hub_col    the same for the column weights
+  fam        participation ratio of the eigenvalues of the row cosine-similarity
+             matrix (unit diagonal): ~n for independent rows, ~number of
+             families of similar rows if the rows cluster
+  nfam2      number of eigenvalues of that matrix above 2 (independent rows
+             would give mostly O(1) eigenvalues)
+
+Bulk diagnostics (the top k=round(neff) singular components of A removed,
+leaving A_b):
+
+  min_re     smallest real part in the spectrum of A (strongly negative
+             eigenvalues are harmless for stability)
+  fneg2      fraction of eigenvalues of A with real part below -2
+  k          number of components removed
+  nsig2_b    n sigma2 of A_b (row sum of squares of the bulk)
+  eta_b      symmetry correlation of A_b
+  edge_b     largest real part of the spectrum of A_b
+  pred_b     elliptic law prediction sqrt(nsig2_b)(1+eta_b) for that edge
+
 Usage: analyse_snapshots.py [-o results.csv] snapshot1.npz snapshot2.npz ...
 """
 import argparse, csv, sys
@@ -43,7 +69,28 @@ def analyse(filename):
     sv2 = np.linalg.svd(A, compute_uv=False) ** 2
     neff = sv2.sum() ** 2 / (sv2 ** 2).sum()
 
+    sv = np.sqrt(sv2)
+    top = np.zeros(5); top[:min(5, n)] = sv[:5]  # svd returns descending order
+    pr = lambda w: w.sum() ** 2 / (w ** 2).sum() if (w ** 2).sum() > 0 else 0.0
+    hub_row = pr(off.sum(axis=1))
+    hub_col = pr(off.sum(axis=0))
+    cos = C.copy(); np.fill_diagonal(cos, 1.0)
+    mu = np.linalg.eigvalsh(cos)
+    fam = mu.sum() ** 2 / (mu ** 2).sum()
+    nfam2 = int((mu > 2).sum())
+
+    k = max(1, int(round(neff)))
+    U, S, Vt = np.linalg.svd(A)
+    Ab = A - (U[:, :k] * S[:k]) @ Vt[:k]
+    fb = (Ab * Ab).sum()
+    nsig2_b = fb / (n - 1)
+    eta_b = (Ab * Ab.T).sum() / fb if fb > 0 else 0.0
+    edge_b = np.linalg.eigvals(Ab).real.max()
+    pred_b = np.sqrt(nsig2_b) * (1 + eta_b)
+
     lam = np.linalg.eigvals(A)
+    min_re = lam.real.min()
+    fneg2 = float((lam.real < -2).mean())
     edge_A = lam.real.max()
     lam_sym = np.linalg.eigvalsh((A + A.T) / 2).max()
     edge_pred = np.sqrt(sigma2 * n) * (1 + eta)
@@ -63,7 +110,12 @@ def analyse(filename):
     return dict(file=filename, tstep=int(s['tstep']), n=n, sigma2=sigma2, eta=eta,
                 rho=rho, neff=neff, prod=n * sigma2 * (1 + eta) ** 2,
                 edge_A=edge_A, edge_pred=edge_pred, lam_sym=lam_sym,
-                jac_max=jac_max, eq_pos=eq_pos, stable=stable)
+                jac_max=jac_max, eq_pos=eq_pos, stable=stable,
+                s1=top[0], s2=top[1], s3=top[2], s4=top[3], s5=top[4],
+                rho_eff=1 - neff / n, prod_eff=neff * sigma2 * (1 + eta) ** 2,
+                hub_row=hub_row, hub_col=hub_col, fam=fam, nfam2=nfam2,
+                min_re=min_re, fneg2=fneg2, k=k, nsig2_b=nsig2_b, eta_b=eta_b,
+                edge_b=edge_b, pred_b=pred_b)
 
 def main():
     p = argparse.ArgumentParser(description=__doc__,
