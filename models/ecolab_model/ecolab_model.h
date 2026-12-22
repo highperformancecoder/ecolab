@@ -48,6 +48,11 @@ struct ModelData
 #endif
 
   array<int,Allocator<int>> species;
+  /// Append-only speciation log, never touched by condense(): the species
+  /// ids of child and parent, the time step, and the mutation size gdist of each
+  /// speciation event. Species present at the start have no entry (roots).
+  array<int> lineageChild, lineageParent;
+  array<double> lineageTime, lineageDist;
   array<Float,Allocator<Float>> create, repro_rate, mutation, migration;
   sparse_mat<Float,Allocator> interaction;
   using UnsignedArray=array<unsigned,Allocator<unsigned>>;

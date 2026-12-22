@@ -14,7 +14,19 @@ def dump(ecolab, filename):
       density, repro_rate   per-species densities and growth rates
       species               species ids
       tstep                 time step of the snapshot
+      lineage_child, lineage_parent, lineage_time, lineage_dist
+                            the full speciation log (all species ever created, extinct
+                            included): child id, parent id, time step and mutation
+                            size of each event. Species present at the start of the
+                            run have no entry (roots). Absent if the model was built
+                            without the log.
     """
+    lineage = {}
+    if hasattr(ecolab, 'lineageChild'):
+        lineage = dict(lineage_child=np.array(ecolab.lineageChild(), dtype=np.int64),
+                       lineage_parent=np.array(ecolab.lineageParent(), dtype=np.int64),
+                       lineage_time=np.array(ecolab.lineageTime()),
+                       lineage_dist=np.array(ecolab.lineageDist()))
     np.savez_compressed(
         filename,
         diag=np.array(ecolab.interaction.diag()),
@@ -25,6 +37,7 @@ def dump(ecolab, filename):
         repro_rate=np.array(ecolab.repro_rate()),
         species=np.array(ecolab.species()),
         tstep=ecolab.tstep(),
+        **lineage,
     )
 
 def load(filename):

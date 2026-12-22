@@ -548,6 +548,13 @@ void ModelData::mutate(const array<int>& new_sp)
       interaction.col <<= array<int>( ntrue, tmp2.size() );
     }
 
+  /* record the speciation events (before species is extended, as the parent
+     ids are read from the existing species) */
+  lineageChild <<= pcoord(new_sp.size())*nprocs() + sp_cntr;
+  lineageParent <<= species[new_sp];
+  lineageTime <<= array<double>(new_sp.size(), double(tstep));
+  lineageDist <<= gdist;
+
   create <<=  array<double>(new_sp.size(),0);
   species <<= pcoord(new_sp.size())*nprocs() + sp_cntr;
   sp_cntr+=new_sp.size()*nprocs();
