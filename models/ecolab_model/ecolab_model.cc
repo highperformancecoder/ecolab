@@ -525,7 +525,7 @@ void ModelData::mutate(const array<int>& new_sp)
       s=sum(tmp1+tmp2,mask)+interaction.diag[i];
       if (s>0)
 	{
-          interaction.diag[i]-=s;
+          interaction.diag[new_sp[i]]-=s;
 //	  int nadj;
 //	  array<int> m1( mask && tmp1!=0.0 );
 //	  array<int> m2( mask && tmp2!=0.0 );

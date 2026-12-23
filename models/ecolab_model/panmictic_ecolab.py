@@ -1,6 +1,7 @@
 from ecolab_model import panmictic_ecolab as ecolab
 from random import random
 import math
+from snapshot import dump
 
 # initial number of species
 nsp=100
@@ -67,6 +68,8 @@ def step():
     if ecolab.tstep()<20000: return
     print(ecolab.tstep(),nsp,conn,symm,rho,nsp*conn*(1+symm)**2*(1-rho))
     print(ecolab.tstep(),nsp,conn,symm,rho,file=out,flush=True)
+    if ecolab.tstep() % 100000 == 0:
+        dump(ecolab, 'snapshots/t%d.npz' % ecolab.tstep())
     #plot('No. species',ecolab.tstep(),nsp)
     #plot('Connectivity',ecolab.tstep(),[ecolab.connectivity(),mutConn-extConn])
     #    #plot('Density',ecolab.tstep(),ecolab.density(), pens=ecolab.species())
