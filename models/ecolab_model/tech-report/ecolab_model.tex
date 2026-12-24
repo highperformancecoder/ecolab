@@ -541,6 +541,240 @@ having a finite mutation rate.
     $\mu_\mathrm{max}=10^{-5}$ (left) and $10^{-7}$ (right)}
 \end{figure}
 
+\subsection{Empirical test of the critical surface}\label{empirical-crit}
+
+Equation (\ref{panmictic-crit}) was tested against the panmictic model
+by dumping snapshots of the interaction matrix during a run and
+analysing them offline. This subsection records the method, the
+results obtained so far, and the conclusions that they support. All
+results are preliminary: they come from a single run (with
+$\mu_\mathrm{max}=10^{-3}$, $g=0$) of about $10^7$ timesteps.
+
+\subsubsection{Method}
+
+Every $10^5$ timesteps the interaction matrix was written to a file
+(\texttt{snapshot.py}), together with the species identifiers and a
+speciation log recording each new species' parent and mutation size.
+The normalised matrix $A_{ij}=\beta_{ij}/\sqrt{\beta_{ii}\beta_{jj}}$ ($i\ne j$)
+was formed, and the following were computed
+(\texttt{analyse\_snapshots.py}): $n_\mathrm{sp}$, $\sigma^2$, $\eta$,
+the mean row correlation $\bar\rho$ (the mean cosine similarity of
+distinct rows of $A$ over all $n_\mathrm{sp}(n_\mathrm{sp}-1)$ ordered
+pairs, as implemented in \texttt{ModelData::rowCorrelation}), the
+product $n_\mathrm{sp}\sigma^2(1+\eta)^2$, and the spectrum of $A$.
+The real spectral edge $\max_\lambda \mathrm{Re}\,\lambda$ is compared
+with the elliptic-law prediction $a=\sigma\sqrt{n_\mathrm{sp}}(1+\eta)$. The
+critical surface (\ref{panmictic-crit}) is the condition $a=1$.
+
+\subsubsection{Structure inherited from the mutation operator}
+
+In \texttt{ModelData::mutate}, a mutant's row and column are copied from
+its parent, perturbed by noise of standard deviation
+$(\texttt{odiag\_max}-\texttt{odiag\_min})\,g_\mathrm{dist}$ on the non-zero entries, where
+$g_\mathrm{dist}$ is the mutation size. The mutant's link to its parent
+is set to the parent's own self-interaction. Consequently
+$A_{ij}\approx -1$ for a parent--offspring pair: the mutant is a
+near-clone of its parent. Note that this parent link is independent of
+\texttt{odiag\_max}/\texttt{odiag\_min}, so reducing these parameters weakens the
+rest of the matrix but does not remove the near-clone structure.
+
+For $c$ exact clones, the corresponding block of $A$ is $-(J-I)$,
+with eigenvalues $+1$ (with multiplicity $c-1$) and $-(c-1)$. The
+eigenvalues at $+1$ are neutral modes of $-I+A$: only the total
+abundance of a family of clones is determined. Near-clones displace
+these eigenvalues slightly from 1. Clone families therefore produce a
+spike of eigenvalues at $\mathrm{Re}\,\lambda=1$ and a set of large
+negative outliers, independently of any selection.
+
+\subsubsection{Results}
+
+Table \ref{crit-table} summarises the run. Medians are taken
+over the snapshots in each period.
+
+\begin{table}
+\begin{center}
+\begin{tabular}{r|rrrrrr}
+  $t$ ($10^6$) & $n_\mathrm{sp}$ & $\sigma^2$ & $\eta$ &
+  $n_\mathrm{sp}\sigma^2(1+\eta)^2$ & measured edge & predicted edge $a$ \\\hline
+  0--1 & 321 & 0.0045 & 0.77 & 4.5 & 1.001 & 2.11 \\
+  1--3 & 436 & 0.0022 & 0.72 & 2.9 & 1.002 & 1.71 \\
+  3--6 & 550 & 0.0012 & 0.68 & 1.9 & 1.001 & 1.38 \\
+  6--10 & 642 & 0.0008 & 0.68 & 1.4 & 1.001 & 1.18
+\end{tabular}
+\end{center}
+\caption{Medians over snapshots of the run (98 snapshots).}
+\label{crit-table}
+\end{table}
+
+\begin{enumerate}
+\item \emph{The real spectral edge is at 1.} It lies between 1.000 and 1.007 in
+  all 98 snapshots, independently of $n_\mathrm{sp}$, $\sigma^2$ and $\eta$.
+  A spike of eigenvalues sits at $\mathrm{Re}\,\lambda\approx 1$
+  (about 10--15\% of the eigenvalues have $\mathrm{Re}\,\lambda>0.9$
+  in the snapshots examined).
+\item \emph{$\eta$ is large and positive.} It lies between 0.65 and 0.85, not negative. The
+  claims above that selection enriches $\eta<0$, and the
+  accompanying expectation of oscillatory extinctions, are not
+  supported by these snapshots.
+\item \emph{$\bar\rho$ is negligible.} It lies between 0.0006 and 0.01, so
+  the factor $(1-\bar\rho)$ in (\ref{panmictic-crit}) changes the
+  product by less than 1\%. The row correlation is averaged over all
+  pairs, and the near-clone families are a small fraction of them.
+\item \emph{The product approaches 1 slowly.} It falls from 4.5 to
+  about 1.4, and is still falling at about 0.08 per $10^6$ timesteps
+  after $6\times10^6$. The predicted edge $a$ decreases towards the
+  measured edge, which stays at 1. The approach of $a$ to 1 should
+  not be read as support for the elliptic law, because the measured
+  edge does not follow $a$.
+\end{enumerate}
+
+\subsubsection{Does the elliptic law describe sparse matrices of this kind?}
+
+The matrix $A$ is sparse (about 18--21\% of entries are non-zero) and
+heavy-tailed (about 95\% of $\sum A_{ij}^2$ is in entries below
+$-0.3$). To test the formula on such matrices, synthetic matrices were
+built from four snapshots (\texttt{synth.py}), averaging over 8 draws:
+\begin{itemize}
+\item pairs $(A_{ij},A_{ji})$ kept together and placed at random
+  positions (preserving density, $\sigma^2$, $\eta$ and the entry
+  distribution);
+\item the same occupied positions, with pair values permuted
+  (additionally preserving hubs);
+\item a dense Gaussian matrix with the same $\sigma^2$ and $\eta$ as a
+  control.
+\end{itemize}
+Table \ref{synth-table} gives the ratio of the real edge to the
+prediction $a$.
+
+\begin{table}
+\begin{center}
+\begin{tabular}{r|r|rrr}
+  $t$ ($10^6$) & real & pairs shuffled & values permuted & dense Gaussian \\\hline
+  0.5 & 0.47 & 1.18 & 1.29 & 0.99 \\
+  2   & 0.58 & 1.24 & 1.37 & 0.99 \\
+  5   & 0.72 & 1.41 & 1.53 & 0.99 \\
+  9.8 & 0.85 & 1.59 & 1.62 & 1.00
+\end{tabular}
+\end{center}
+\caption{Ratio of measured real spectral edge to the elliptic-law
+  prediction $a=\sigma\sqrt{n_\mathrm{sp}}(1+\eta)$, for the real
+  matrix and for synthetic matrices with matched statistics.}
+\label{synth-table}
+\end{table}
+
+The dense Gaussian control reproduces the elliptic law to 1\%. The
+sparse, heavy-tailed shuffles overshoot it by 18--60\%, with the
+overshoot increasing with $n_\mathrm{sp}$. A random matrix with
+these pair statistics would have an edge of 1.9--2.7, that is, it
+would be unstable. The real matrix is held at 1, so something in the
+correlations destroyed by the shuffles suppresses its edge.
+
+\subsubsection{Removing the near-clone entries}
+
+Setting every entry of $A$ below $-c$ to zero (\texttt{strip.py}),
+for two snapshots ($t=2\times10^6$, $n_\mathrm{sp}=450$, and
+$t=9.8\times10^6$, $n_\mathrm{sp}=686$), gave the results of Table
+\ref{strip-table}.
+
+\begin{table}
+\begin{center}
+\begin{tabular}{r|rr|rr|rr}
+  & \multicolumn{2}{c|}{edge} & \multicolumn{2}{c|}{edge/$a$} &
+  \multicolumn{2}{c}{$\#\{\mathrm{Re}\,\lambda>0.9\}$} \\
+  $c$ & $2\times10^6$ & $9.8\times10^6$ & $2\times10^6$ & $9.8\times10^6$ &
+  $2\times10^6$ & $9.8\times10^6$ \\\hline
+  none & 1.00 & 1.00 & 0.58 & 0.85 & 65 & 77 \\
+  0.9 & 2.02 & 1.36 & 1.58 & 2.00 & 17 & 6 \\
+  0.7 & 0.96 & 1.08 & 1.21 & 2.76 & 1 & 2 \\
+  0.5 & 0.71 & 0.50 & 1.36 & 1.82 & 0 & 0 \\
+  0.3 & 0.58 & 0.40 & 1.69 & 2.01 & 0 & 0
+\end{tabular}
+\end{center}
+\caption{Real spectral edge, ratio of the edge to the elliptic-law
+  prediction, and the number of eigenvalues with $\mathrm{Re}\,\lambda>0.9$, after removing
+  all entries of $A$ below $-c$.}
+\label{strip-table}
+\end{table}
+
+\begin{enumerate}
+\item The spike at $\mathrm{Re}\,\lambda=1$ is carried by the strong
+  negative links. With entries below $-0.5$ removed there are no
+  eigenvalues above 0.9, and the edge drops to 0.5--0.7.
+\item For $c\le0.5$ the ratio of edge to $a$ (1.2--2.0) is about that
+  of the shuffled matrices (1.3--1.9). The remainder is
+  statistically consistent with a random sparse matrix with the same pair statistics, and no
+  further structure is evident in these two snapshots.
+\item Removing entries at $c=0.9$ or $0.7$ is not benign: it leaves
+  part of each clone family, and produces edges above 1 in some
+  cases.
+\end{enumerate}
+
+\subsubsection{Phylogenetic families and coarse-graining}
+
+The speciation log gives a phylogeny, and the patristic distance
+(summed mutation sizes through the common ancestor) between extant
+species. Clusters of the matrix defined as connected components of
+links with $A_{ij},A_{ji}<-0.9$ were compared with phylogenetic
+families defined by single linkage at a distance $D$
+(\texttt{phylo\_families.py}), using the adjusted Rand index (ARI)
+at the best $D$ for each snapshot. In the first $10^6$ timesteps of the run the agreement is poor (ARI
+$0.3$--$0.5$); the cause has not been established, and the $-0.9$
+threshold may no longer pick out the relevant links. The
+comparison has not been repeated on the late snapshots of the fixed
+run.
+
+Replacing each matrix cluster by a single representative
+(\texttt{coarse\_grain.py}) in the run gives a family-level
+matrix whose real edge is $0.90$--$0.93$ throughout, while the
+elliptic prediction falls from 1.76 to 0.67. This apparent agreement at
+$3$--$6\times10^6$ is a crossing of two curves, not a validation of the
+formula. Since the clustering is itself questionable here, these
+numbers should be treated with caution.
+
+\subsubsection{Conclusions to date}
+
+\begin{enumerate}
+\item The edge of the spectrum of $A$ at $\mathrm{Re}\,\lambda=1$ is a
+  robust feature of the evolved matrices. It is carried by the strong
+  negative (near-clone) links created by the mutation operator, and is
+  not predicted by $\sigma^2$, $\eta$ and $n_\mathrm{sp}$ through the
+  elliptic law.
+\item The part of the matrix without the strong links is stable, with
+  an edge of 0.4--0.7, and looks like a random sparse matrix. For such
+  matrices the elliptic-law prediction underestimates the edge by a
+  factor of about 1.2--2.8.
+\item Equation (\ref{panmictic-crit}) is therefore not
+  supported as a description of the criticality of the evolved
+  matrices. That $n_\mathrm{sp}\sigma^2(1+\eta)^2$ comes within a factor of
+  1.4 of 1 late in the run is not evidence for it.
+\item The claim that selection drives $\eta<0$ is contradicted by the
+  data: $\eta\approx0.7$ throughout.
+\end{enumerate}
+
+\subsubsection{Open questions}
+
+\begin{itemize}
+\item Whether the sparse, heavy-tailed correction to the elliptic law
+  can be derived, and in particular its dependence on the mean degree and the
+  tails of the entry distribution.
+\item Whether the spike at $\mathrm{Re}\,\lambda=1$ is exact
+  neutrality within families of near-clones (to be checked from the
+  eigenvectors), and how its distance from 1 depends on within-family
+  divergence.
+\item The effect of the parent--offspring link (a run with a
+  parameter scaling it, set to 0, would remove the near-clones).
+\item Whether the product $n_\mathrm{sp}\sigma^2(1+\eta)^2$ converges to a value above 1, or continues to fall
+  in longer runs.
+\item The dependence on $\mu_\mathrm{max}$ and $g$, which have been tested
+  only at one value each.
+\end{itemize}
+
+The derivation in the following section takes
+(\ref{panmictic-crit}) as the critical surface of a single cell. In
+view of the above, it needs to be revisited: the species-area
+exponent obtained there depends on that surface, which has not been
+validated.
+
 \section{Species-Area rule}
 
 The theory of island biogeography\cite{MacArthur-Wilson67} posits that
