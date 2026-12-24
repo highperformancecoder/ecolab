@@ -522,10 +522,10 @@ void ModelData::mutate(const array<int>& new_sp)
       /* adjust offdiag vals so that n.\beta n<0 for all positive n */
       /* construct list of offdiag vals that sum positively */
       mask = tmp1+tmp2>0;
-      s=sum(tmp1+tmp2,mask)+interaction.diag[i];
+      s=sum(tmp1+tmp2,mask)+interaction.diag[species.size()+i];
       if (s>0)
 	{
-          interaction.diag[new_sp[i]]-=s;
+          interaction.diag[species.size()+i]-=s;
 //	  int nadj;
 //	  array<int> m1( mask && tmp1!=0.0 );
 //	  array<int> m2( mask && tmp2!=0.0 );
