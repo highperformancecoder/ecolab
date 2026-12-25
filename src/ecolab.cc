@@ -245,9 +245,7 @@ namespace ecolab
     CLASSDESC_DECLARE_TYPE(HistoStats);
     CLASSDESC_DECLARE_TYPE(Plot);
     CLASSDESC_DECLARE_TYPE(urand);
-#ifdef UNURAN
     CLASSDESC_DECLARE_TYPE(unuran);
-#endif
     using DiGraph=ConcreteGraph<ecolab::DiGraph>;
     using BiDirectionalGraph=ConcreteGraph<ecolab::BiDirectionalGraph>;
     CLASSDESC_DECLARE_TYPE(DiGraph);

@@ -94,12 +94,7 @@ CDHDRS=
 CDHDRS+=$(shell bash extractCDHeaders.sh)
 CDHDRS+=graphcode.cd
 
-ifdef UNURAN
 CDHDRS+=random_unuran.cd
-endif
-ifdef GNUSL
-CDHDRS+=random_gsl.cd
-endif
 
 # Utility programs
 UTILS=utils/wrap utils/tac
@@ -129,7 +124,7 @@ endif
 all: all-without-models
 	$(MAKE) models 
 
-only-libs: ecolab-libs lib/libecolab$(ECOLIBS_EXT).a
+only-libs: ecolab-libs lib/libecolab$(ECOLIBS_EXT).a 
 
 all-without-models: only-libs bin/ecolab$(ECOLIBS_EXT)
 
@@ -169,7 +164,7 @@ lib:
 bin: 
 	-mkdir -p bin
 
-lib/libecolab$(ECOLIBS_EXT).a: $(OBJS) $(LIBMODS) graphcode
+lib/libecolab$(ECOLIBS_EXT).a: $(OBJS) $(LIBMODS) graphcode lib/libunuran.a
 # build graphcode objects
 	-cd graphcode; $(GRAPHCODE_MAKE) libgraphcode.a
 	ar r $@ $(OBJS) $(LIBMODS) graphcode/*.o
@@ -194,6 +189,10 @@ endif
 $(CLASSDESC):
 	cd classdesc; $(MAKE) PREFIX=$(ECOLAB_HOME) XDR=$(XDR)
 	ln -sf `pwd`/classdesc/classdesc $(CLASSDESC)
+
+lib/libunuran.a:
+#--enable-shared=no --enable-static=yes 
+	cd unuran && ./autogen.sh && configure --prefix=$(ECOLAB_HOME) --libdir=$(ECOLAB_HOME)/lib --enable-shared=no --enable-static=yes --with-pic && $(MAKE) && $(MAKE) install
 
 src/xdr_pack.cc: classdesc/xdr_pack.cc
 	-cp $< $@
@@ -222,6 +221,7 @@ clean:
 	-cd test; $(MAKE) ECOLAB_HOME=.. clean
 	-cd classdesc; $(MAKE) clean
 	-cd graphcode; $(MAKE) clean
+	-cd unuran; $(MAKE) clean
 	-cd test; $(MAKE) clean
 	-cd doc; $(BASIC_CLEAN) *.aux *.dvi *.log *.blg *.toc *.lof *.ps; rm -rf ecolab
 	-rm -f $(UTILS)
@@ -287,8 +287,7 @@ endif
 	@if [ -n "$(call search,include/zlib.h)" ]; then echo ZLIB=1>>$(MCFG); fi
 	@if [ -n "$(call search,include/readline/readline.h)" ]; then echo READLINE=1>>$(MCFG); fi
 	@if [ -n "$(call search,include/rpc/xdr.h)" ]; then echo XDR=1>>$(MCFG); fi
-# if unuran installed chose that, otherwise chose GNUSL if installed
-	@if [ -n "$(call search,include/unuran.h)" ]; then echo UNURAN=1>>$(MCFG); fi
+	echo UNURAN=1>>$(MCFG)
 	@if nm $(UNURAN_LIB)|grep prng_new >/dev/null; then \
 	    echo PRNG=1>>$(MCFG); fi
 	@if [ -n "$(call search,include/gsl/gsl_version.h)" ]; then echo GNUSL=1>>$(MCFG); fi

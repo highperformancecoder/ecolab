@@ -369,13 +369,10 @@ LIBS+= -lBLT
 endif
 endif
 
-ifdef UNURAN
-FLAGS+=-DUNURAN
 LIBS+=-lunuran
 ifdef PRNG
 FLAGS+=-DPRNG
 LIBS+=-lprng
-endif
 endif
 
 ifdef GNUSL

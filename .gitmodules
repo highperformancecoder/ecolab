@@ -4,3 +4,6 @@
 [submodule "graphcode"]
 	path = graphcode
 	url = https://github.com/highperformancecoder/graphcode.git
+[submodule "unuran"]
+	path = unuran
+	url = https://github.com/unuran/unuran.git

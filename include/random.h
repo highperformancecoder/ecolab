@@ -37,13 +37,7 @@ namespace ecolab
 }
 
 
-#ifdef UNURAN
 #include "random_unuran.h"
-#elif defined(GNUSL)
-#include "random_gsl.h"
-#else
-#include "random_basic.h"
-#endif
 
 namespace ecolab
 {
@@ -106,12 +100,6 @@ inline void unpack(classdesc::unpack_t& t, const classdesc::string& d,
 
 #include "random.cd"
 
-#ifdef UNURAN
 #include "random_unuran.cd"
-#elif defined(GNUSL)
-#include "random_gsl.cd"
-#else
-#include "random_basic.cd"
-#endif
 
 #endif /* RANDOM_H */

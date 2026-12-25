@@ -15,7 +15,6 @@ extern "C" void ecolab_random_link() {}
 
 double affinerand::rand() {return scale*gen->rand()+offset;}
 
-#ifdef UNURAN
 #ifdef PRNG
 #include <unuran_urng_prng.h>
 urand::urand(): gen(unur_urng_prng_new("mt19937(19863)")) {seed(1);}
@@ -25,7 +24,6 @@ void urand::setGen(const char* descr)
   if (gen==NULL) throw error("Cannot create generator %s",descr);
 }
 urand:: ~urand() {unur_urng_free(gen);}
-
 #else
 urand::urand(): gen(unur_get_default_urng()) {}
 void urand::setGen(const char* descr) {}
@@ -49,36 +47,8 @@ double unuran::rand()
     throw error("generator not initialised");
 }
 
-#elif defined(GNUSL)
-double urand::rand() {return gsl_rng_uniform(gen);}
-double gaussrand::rand() {return gsl_ran_gaussian(uni.gen,1.0);}
-#else
-
-double urand::rand() {return ((double)::rand())/RAND_MAX;}
-
-double gaussrand::rand()
-{  
-  sum += uni.rand(); 
-  n++;
-  return (sum - .5*n) * sqrt( 12./n);
-}
-#endif
-
 
 static eco_strstream tclfun;
-//static double tdist(double x)
-//{
-//  tclcmd cmd;
-//  cmd << tclfun << x << "\n";
-//  return atof(cmd.result.c_str());
-//}
-
-//void distrand::Init(int argc, char *argv[])
-//{
-//  if (argc < 2) throw error("no function supplied to %s",argv[0]);
-//  tclfun << argv[1];
-//  init(tdist);
-//}
 
 /* Technique explained in Abramowitz and Stegun, S26.8.2 - to base 16
    rather than base 10 */
