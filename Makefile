@@ -192,7 +192,7 @@ $(CLASSDESC):
 
 lib/libunuran.a:
 #--enable-shared=no --enable-static=yes 
-	cd unuran && ./autogen.sh && configure --prefix=$(ECOLAB_HOME) --libdir=$(ECOLAB_HOME)/lib --enable-shared=no --enable-static=yes --with-pic && $(MAKE) && $(MAKE) install
+	cd unuran && ./autogen.sh && ./configure --prefix=$(ECOLAB_HOME) --libdir=$(ECOLAB_HOME)/lib --enable-shared=no --enable-static=yes --with-pic && $(MAKE) && $(MAKE) install
 
 src/xdr_pack.cc: classdesc/xdr_pack.cc
 	-cp $< $@
