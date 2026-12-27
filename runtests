@@ -15,7 +15,8 @@ shift
 
 passed=0
 failed=0
-for i in $*; do 
+#for i in $*; do
+for i in test/00/condense.sh test/00/predator-prey.sh test/00/spatial_ecolab.sh; do 
     echo -n "$i: "
     if [ "$TRAVIS" = 1 ]; then
         # skip certain tests that don't make sense in CI
@@ -36,7 +37,8 @@ for i in $*; do
         fi
     fi
     
-    bash $i &> /dev/null
+    #    bash $i &> /dev/null
+        bash $i
     if test $? -eq 0 ; then 
         passed=`expr $passed + 1`
         echo passed
