@@ -114,11 +114,8 @@ SOVERSION=$(subst D0,D,$(subst D00,D,$(VERSION)))
 
 #chmod command is to counteract AEGIS removing execute privelege from scripts
 ifdef AEGIS
-aegis-all: 
-	$(MAKE) all
-	$(MAKE) latex-docs 
+aegis-all: all latex-docs test
 	cd gml2pajek && $(MAKE)
-	cd test; $(MAKE)
 endif
 
 all: all-without-models
