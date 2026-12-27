@@ -26,4 +26,4 @@ pass()
 
 trap "fail" 1 2 3 15
 export LD_LIBRARY_PATH=$here/lib:/usr/local/lib64:$LD_LIBRARY_PATH
-export PYTHONPATH="$here/lib:$here/models:$here/test:$PYTHONPATH"
+export PYTHONPATH="$here/lib:$here/models/ecolab_model:$here/test:$PYTHONPATH"
