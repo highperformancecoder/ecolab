@@ -308,11 +308,6 @@ endif
 
 ifeq ($(CC),icc)
 FLAGS+=-DBOOST_TR1
-else
-ifneq ($(OS),Darwin)
-# enable the use of TR1 - good for gcc
-FLAGS+=-DTR1
-endif
 endif
 
 # canonicalise CYGWIN's OS name
