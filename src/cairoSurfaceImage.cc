@@ -172,7 +172,7 @@ namespace
           cairo_reset_clip(cairo);
           cairo_identity_matrix(cairo);
           cairo_set_source_rgba(cairo,1,0,0,0.5);
-          Pango p(cairo);
+          mansoura::Pango p(cairo);
           p.setFontSize(24);
           p.setText(string("Error: ")+ex.what());
           cairo_move_to(cairo,imageX+0.5*(width-p.width()),imageY+0.5*(height-p.height()));

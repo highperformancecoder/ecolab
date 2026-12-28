@@ -228,7 +228,7 @@ ECOLIBS=$(ECOLAB_HOME)/lib/libecolab$(ECOLIBS_EXT).a
 
 # why is boost_thread required here?
 LIBS+=-L$(ECOLAB_HOME)/lib -lecolab$(ECOLIBS_EXT) -lboost_thread$(BOOST_EXT)
-FLAGS+=-I. -I$(ECOLAB_HOME)/classdesc -I$(ECOLAB_HOME)/classdesc/json5_parser/json5_parser -I$(ECOLAB_HOME)/graphcode -I$(ECOLAB_HOME)/include -I$(ECOLAB_HOME)/Ouroboros-SYCL/include -DHASH_TCL_hash
+FLAGS+=-I. -I$(ECOLAB_HOME)/classdesc -I$(ECOLAB_HOME)/classdesc/json5_parser/json5_parser -I$(ECOLAB_HOME)/graphcode -I$(ECOLAB_HOME)/mansoura/src -I$(ECOLAB_HOME)/include -I$(ECOLAB_HOME)/Ouroboros-SYCL/include -DHASH_TCL_hash
 
 # The following section uses GNU Make specific syntax. If not using
 # GNU Make, edit the  FLAGS, LIBS, CC,
@@ -658,11 +658,12 @@ endif
 LIBS+=-lvmon
 endif
 
-ifdef PANGO
+# pangocairo and librsvg are required by mansoura, which provides the Plot class
 FLAGS+=-DPANGO $(shell $(PKG_CONFIG) --cflags pangocairo)
 LIBS+=$(shell $(PKG_CONFIG) --libs pangocairo)
+FLAGS+=$(shell $(PKG_CONFIG) --cflags librsvg-2.0)
+LIBS+=$(shell $(PKG_CONFIG) --libs librsvg-2.0)
 LIBS+=$(shell $(PKG_CONFIG) --libs gobject-2.0)
-endif
 
 # list of actions to do classdesc on
 ACTIONS=pack unpack

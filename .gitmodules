@@ -7,3 +7,6 @@
 [submodule "unuran"]
 	path = unuran
 	url = https://github.com/unuran/unuran.git
+[submodule "mansoura"]
+	path = mansoura
+	url = git@github.com:highperformancecoder/mansoura.git

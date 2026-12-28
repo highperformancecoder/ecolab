@@ -92,7 +92,7 @@ CDHDRS=
 
 # Clunky, but this extracts all .cd files mentioned in header files,
 CDHDRS+=$(shell bash extractCDHeaders.sh)
-CDHDRS+=graphcode.cd
+CDHDRS+=graphcode.cd mansouraPlot.cd
 
 CDHDRS+=random_unuran.cd
 
@@ -142,6 +142,18 @@ cdhdrs: $(CDHDRS:%=include/%) graphcode.cd $(CLASSDESC)
 
 include/graphcode.cd: graphcode/graphcode.h
 
+# the Plot class lives in the mansoura submodule
+MANSOURA_OBJS=mansoura/mansouraCairo.o mansoura/plot.o mansoura/SVGItem.o
+.PHONY: mansoura-lib
+mansoura-lib:
+	$(MAKE) -C mansoura $(notdir $(MANSOURA_OBJS))
+
+include/mansouraPlot.cd: mansoura/src/mansouraPlot.h
+	$(CLASSDESC) -nodef -typeName -i $< >$@
+	$(CLASSDESC) -nodef -onbase -I $(CDINCLUDE) -I $(ECOLAB_HOME)/include -i $< $(ACTIONS) >>$@
+	$(CLASSDESC) -nodef -onbase -use_mbr_pointers -typeName -I $(CDINCLUDE) -I $(ECOLAB_HOME)/include -i $< \
+	  -respect_private  -overload  $(RPACTIONS) >>$@
+
 include/newarrays.exh: include/newarrays.h utils/wrap
 	gcc -E -P $(CONT_FLAG) $< |wrap >$@
 
@@ -161,15 +173,15 @@ lib:
 bin: 
 	-mkdir -p bin
 
-lib/libecolab$(ECOLIBS_EXT).a: $(OBJS) $(LIBMODS) graphcode lib/libunuran.a
+lib/libecolab$(ECOLIBS_EXT).a: $(OBJS) $(LIBMODS) graphcode mansoura-lib lib/libunuran.a
 # build graphcode objects
 	-cd graphcode; $(GRAPHCODE_MAKE) libgraphcode.a
-	ar r $@ $(OBJS) $(LIBMODS) graphcode/*.o
+	ar r $@ $(OBJS) $(LIBMODS) graphcode/*.o $(MANSOURA_OBJS)
 ifeq ($(OS),Darwin)
 	ranlib $@
 else
   ifndef MXE
-	$(CPLUSPLUS) -shared -Wl,-soname,libecolab$(ECOLIBS_EXT).so.$(SOVERSION)  $(OBJS) $(LIBMODS) graphcode/*.o $(LIBS) -o lib/libecolab$(ECOLIBS_EXT).so.$(SOVERSION)
+	$(CPLUSPLUS) -shared -Wl,-soname,libecolab$(ECOLIBS_EXT).so.$(SOVERSION)  $(OBJS) $(LIBMODS) graphcode/*.o $(MANSOURA_OBJS) $(LIBS) -o lib/libecolab$(ECOLIBS_EXT).so.$(SOVERSION)
 	cd lib; ln -sf libecolab$(ECOLIBS_EXT).so.$(SOVERSION) libecolab$(ECOLIBS_EXT).so
 	cd lib; ln -sf libecolab$(ECOLIBS_EXT).so.$(SOVERSION) ecolab.so
   endif
@@ -213,6 +225,7 @@ clean:
 	-rm -f $(patsubst classdesc/%,include/%,$(wildcard classdesc/*.h))
 	-rm -f $(patsubst graphcode/%,include/%,$(wildcard graphcode/*.h))
 	-cd classdesc; $(MAKE) clean 
+	-cd mansoura; $(MAKE) clean 
 	-cd models; $(MAKE) ECOLAB_HOME=.. clean
 	-cd models/Stupid_Project; $(MAKE) ECOLAB_HOME=../.. clean
 	-cd test; $(MAKE) ECOLAB_HOME=.. clean
@@ -351,7 +364,7 @@ install-doc:
 compileTest:
 	$(MAKE) clean; $(MAKE) DEBUG=1 GCC=1 MEMDEBUG=1 TIMECMDS=1 AEGIS=1
 # note that icc currently cannot build the test directory
-	$(MAKE) clean; $(MAKE) UNURAN= PANGO= AEGIS=1
+	$(MAKE) clean; $(MAKE) UNURAN= AEGIS=1
 	$(MAKE) clean; $(MAKE) UNURAN= GNUSL=  AEGIS=1
 	$(MAKE) clean; env LD_LIBRARY_PATH=/usr/lib64/mpi/gcc/openmpi/lib64:$(LD_LIBRARY_PATH) $(MAKE) BLT= READLINE= MPI=1  AEGIS=1
 	$(MAKE) clean; $(MAKE) TK= BDB= IGRAPH= PARALLEL=1 CAIRO= ZLIB= 
