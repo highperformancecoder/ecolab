@@ -16,6 +16,7 @@
 #include <ctype.h>
 #ifdef CAIRO
 #include "plot.h"
+#include "mansouraPlot.cd"
 #endif
 
 #ifdef TCL

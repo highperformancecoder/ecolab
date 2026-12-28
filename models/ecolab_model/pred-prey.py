@@ -20,7 +20,7 @@ from GUI import gui, statusBar
 
 def step():
     ecolab.generate()
-    density=ecolab.density()._properties
+    density=ecolab.density()
     statusBar.configure(text=f't={ecolab.tstep()} n={density}')
     #print(ecolab.tstep(), density)
     #plot('density1',ecolab.tstep(),density[0],density[1])

@@ -12,6 +12,7 @@
 #if defined(CAIRO)
 #include "plot.h"
 #include "cairo_base.h"
+#include "mansouraPlot.cd"
 #include "ecolab_epilogue.h"
 using namespace std;
 

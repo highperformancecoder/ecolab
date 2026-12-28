@@ -44,8 +44,6 @@ namespace classdesc
   };
 }
 
-#include "mansouraPlot.cd"
-
 namespace ecolab
 {
   class PlotSurface: public Plot, public CairoSurface, public classdesc::Object<PlotSurface>

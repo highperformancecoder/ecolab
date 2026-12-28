@@ -92,7 +92,7 @@ CDHDRS=
 
 # Clunky, but this extracts all .cd files mentioned in header files,
 CDHDRS+=$(shell bash extractCDHeaders.sh)
-CDHDRS+=graphcode.cd mansouraPlot.cd
+#CDHDRS+=graphcode.cd
 
 CDHDRS+=random_unuran.cd
 
@@ -131,14 +131,12 @@ ecolab-libs: lib bin
 
 .PHONY: models classdesc
 
-#$(OBJS) $(MODS:%=src/%): $(CDHDRS:%=include/%) graphcode.cd
-
 ifneq ($(MAKECMDGOALS),clean)
 $(OBJS:.o=.d) $(MODS:%.o=src/%.d): $(ECOLAB_HOME)/$(MCFG)
 endif
 
 $(warning $(CDHDRS))
-cdhdrs: $(CDHDRS:%=include/%) graphcode.cd $(CLASSDESC)
+cdhdrs:  $(CLASSDESC) $(CDHDRS:%=include/%) graphcode.cd mansouraPlot.cd
 
 include/graphcode.cd: graphcode/graphcode.h
 
@@ -146,13 +144,7 @@ include/graphcode.cd: graphcode/graphcode.h
 MANSOURA_OBJS=mansoura/mansouraCairo.o mansoura/plot.o mansoura/SVGItem.o
 .PHONY: mansoura-lib
 mansoura-lib:
-	$(MAKE) -C mansoura $(notdir $(MANSOURA_OBJS))
-
-include/mansouraPlot.cd: mansoura/src/mansouraPlot.h
-	$(CLASSDESC) -nodef -typeName -i $< >$@
-	$(CLASSDESC) -nodef -onbase -I $(CDINCLUDE) -I $(ECOLAB_HOME)/include -i $< $(ACTIONS) >>$@
-	$(CLASSDESC) -nodef -onbase -use_mbr_pointers -typeName -I $(CDINCLUDE) -I $(ECOLAB_HOME)/include -i $< \
-	  -respect_private  -overload  $(RPACTIONS) >>$@
+	$(MAKE)  $(MAKEOVERRIDES) -C mansoura $(notdir $(MANSOURA_OBJS))
 
 include/newarrays.exh: include/newarrays.h utils/wrap
 	gcc -E -P $(CONT_FLAG) $< |wrap >$@

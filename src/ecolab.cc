@@ -12,6 +12,8 @@
 #undef None
 #include "cairoSurfaceImage.h"
 #undef None
+#include "mansouraPlot.h"
+#include "mansouraPlot.cd"
 #include "plot.h"
 #include "analysis.h"
 #include "pythonBuffer.h"
