@@ -654,7 +654,7 @@ LIBS+=-lvmon
 endif
 
 # pangocairo and librsvg are required by mansoura, which provides the Plot class
-FLAGS+=-DPANGO $(shell $(PKG_CONFIG) --cflags pangocairo)
+FLAGS+=$(shell $(PKG_CONFIG) --cflags pangocairo)
 LIBS+=$(shell $(PKG_CONFIG) --libs pangocairo)
 FLAGS+=$(shell $(PKG_CONFIG) --cflags librsvg-2.0)
 LIBS+=$(shell $(PKG_CONFIG) --libs librsvg-2.0)

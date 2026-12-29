@@ -305,7 +305,6 @@ endif
 	 	echo GDBM=1 >>$(MCFG) ; \
 	  fi \
 	fi
-	@if $(PKG_CONFIG) --exists pangocairo; then echo PANGO=1>>$(MCFG); fi
 # check whether the new ndbmcompatibility library is present	
 	@if [ -n "$(call search,lib*/libgdbm_compat.so)" -o -n "$(call search,lib*/*/libgdbm_compat.so)" -o -n "$(call search,lib*/libgdbm_compat.a)" -o -n "$(call search,lib*/*/libgdbm_compat.a)" ]; then \
 	 	echo GDBM_COMPAT=1 >>$(MCFG) ; \

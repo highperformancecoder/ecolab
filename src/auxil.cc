@@ -146,7 +146,7 @@ void *operator new(size_t s)
   return r;
 }
 
-void operator delete(void *p)
+void operator delete(void *p) noexcept
 {
   //  if (p!=NULL) m--; //printf("delete: %d\n",m--);
   //if (p!=NULL) printf("delete: %d\n",m--);
