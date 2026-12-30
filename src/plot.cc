@@ -117,15 +117,16 @@ namespace ecolab
               xfy=XFY(logy, 1, 0, 0);
 
             unsigned endPt=x[*pen].size(), startPt=endPt-numPt;
+            cairo_new_path(cairo);
             if (startPt>1)
-              {
-                cairo_new_path(cairo);
-                cairo_move_to(cairo, iflogx(x[*pen][startPt-1]), 
-                              xfy(y[*pen][startPt-1]));
-                for (unsigned p=startPt; p<endPt; ++p)
-                  cairo_line_to(cairo, iflogx(x[*pen][p]), xfy(y[*pen][p]));
-                stroke(cairo);
-              }
+              cairo_move_to(cairo, iflogx(x[*pen][startPt-1]), 
+                            xfy(y[*pen][startPt-1]));
+            else
+              cairo_move_to(cairo, iflogx(x[*pen][0]), xfy(y[*pen][0]));
+            
+            for (unsigned p=startPt; p<endPt; ++p)
+              cairo_line_to(cairo, iflogx(x[*pen][p]), xfy(y[*pen][p]));
+            stroke(cairo);
           }
         cairo_restore(surf.cairo());
       }
@@ -149,7 +150,7 @@ namespace ecolab
     for (size_t p=0; p<y1.size(); ++p)
       {
         unsigned pen=pens[p];
-        double yy=y1[pen];
+        double yy=y1[p];
         doRedraw|=yy<miny || yy>maxy;
         x[pen].push_back(x1);
         y[pen].push_back(yy);
