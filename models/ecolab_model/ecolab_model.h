@@ -24,14 +24,31 @@ using Float=float;
 using Float=double;
 #endif
 
-struct ConnectionPlotBase: public CairoSurface, public classdesc::object {};
+struct DummyCairoSurface
+{
+  ~DummyCairoSurface()=default;
+  virtual bool redraw(int x0, int y0, int width, int height)=0;
+};
+
+#ifdef CAIRO
+using ICairoSurface=CairoSurface;
+#else
+using ICairoSurface=DummyCairoSurface;
+#endif
+
+
+struct ConnectionPlotBase:  public ICairoSurface, public classdesc::object {};
 
 struct ConnectionPlot: public Object<ConnectionPlot, ConnectionPlotBase>
 {
   array<int,graphcode::Allocator<int>> density;
   sparse_mat<Float, graphcode::Allocator> connections;
   bool redraw(int x0, int y0, int width, int height) override;
-  void requestRedraw() const {if (surface) surface->requestRedraw();}
+  void requestRedraw() const {
+#ifdef CAIRO
+    if (surface) surface->requestRedraw();
+#endif
+  }
   void update(const array<int,graphcode::Allocator<int>>& d, const sparse_mat<Float, graphcode::Allocator>& c) {
     density=d;
     connections=c;

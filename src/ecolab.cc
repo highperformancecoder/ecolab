@@ -243,9 +243,11 @@ namespace ecolab
   CLASSDESC_ADD_FUNCTION(nprocs);
   namespace python
   {
-    using Plot=PlotSurface;
     CLASSDESC_DECLARE_TYPE(HistoStats);
+#ifdef CAIRO
+    using Plot=PlotSurface;
     CLASSDESC_DECLARE_TYPE(Plot);
+#endif
     CLASSDESC_DECLARE_TYPE(urand);
     CLASSDESC_DECLARE_TYPE(unuran);
     using DiGraph=ConcreteGraph<ecolab::DiGraph>;
@@ -272,7 +274,9 @@ CLASSDESC_PYTHON_MODULE(ecolab);
 // interpreter, to be called by tkinter's Tk() object
 extern "C" int Ecolab_Init(Tcl_Interp* interp)
 {
+#ifdef CAIRO
   CairoSurface::registerImage();
+#endif
   return TCL_OK;
 }
 

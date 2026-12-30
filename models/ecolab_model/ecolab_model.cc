@@ -183,8 +183,8 @@ unsigned SpatialModel::condense()
   
 #ifdef MPI_SUPPORT
   decltype(mask) recv(mask->size());
-  MPI_Allreduce(mask->data(),recv.data(),mask->size(),MPI_C_BOOL,MPI_LOR,MPI_COMM_WORLD);
-  mask->swap(recv);
+  MPI_Allreduce(mask->data(),recv->data(),mask->size(),MPI_C_BOOL,MPI_LOR,MPI_COMM_WORLD);
+  mask->swap(*recv);
 #endif
   
   size_t mask_true=sum(*mask);
@@ -614,6 +614,7 @@ Float PanmicticModel::extinctionConnectivity() const
 
 bool ConnectionPlot::redraw(int x0, int y0, int width, int height)
 {
+#ifdef CAIRO
   if (!surface) return false;
   const double scale=4;
   int low_colour, high_colour;
@@ -670,6 +671,7 @@ bool ConnectionPlot::redraw(int x0, int y0, int width, int height)
         }
       cairo_fill(cairo);
     }
+#endif
   return true;
 }
 

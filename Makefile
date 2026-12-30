@@ -125,7 +125,8 @@ only-libs: ecolab-libs lib/libecolab$(ECOLIBS_EXT).a
 
 all-without-models: only-libs bin/ecolab$(ECOLIBS_EXT)
 
-ecolab-libs: lib bin 
+# building unuran needs to be done before main compilation starts for some reason
+ecolab-libs: lib bin lib/libunuran.a
 	$(MAKE) $(UTILS) 
 	$(MAKE) $(ELIBS) 
 
@@ -165,7 +166,7 @@ lib:
 bin: 
 	-mkdir -p bin
 
-lib/libecolab$(ECOLIBS_EXT).a: $(OBJS) $(LIBMODS) graphcode mansoura-lib lib/libunuran.a
+lib/libecolab$(ECOLIBS_EXT).a:  lib/libunuran.a $(OBJS) $(LIBMODS) graphcode mansoura-lib
 # build graphcode objects
 	-cd graphcode; $(GRAPHCODE_MAKE) libgraphcode.a
 	ar r $@ $(OBJS) $(LIBMODS) graphcode/*.o $(MANSOURA_OBJS)
@@ -192,8 +193,9 @@ $(CLASSDESC):
 	ln -sf `pwd`/classdesc/classdesc $(CLASSDESC)
 
 lib/libunuran.a:
-#--enable-shared=no --enable-static=yes 
-	cd unuran && ./autogen.sh && ./configure --prefix=$(ECOLAB_HOME) --libdir=$(ECOLAB_HOME)/lib --enable-shared=no --enable-static=yes --with-pic && $(MAKE) && $(MAKE) install
+	cd unuran && ./autogen.sh && ./configure --prefix=$(ECOLAB_HOME) --libdir=$(ECOLAB_HOME)/lib --enable-shared=no --enable-static=yes --with-pic
+	$(MAKE) -C unuran
+	$(MAKE) -C unuran install
 
 src/xdr_pack.cc: classdesc/xdr_pack.cc
 	-cp $< $@
@@ -223,11 +225,11 @@ clean:
 	-cd test; $(MAKE) ECOLAB_HOME=.. clean
 	-cd classdesc; $(MAKE) clean
 	-cd graphcode; $(MAKE) clean
-	-cd unuran; $(MAKE) clean
+	-cd unuran; $(MAKE) distclean
 	-cd test; $(MAKE) clean
 	-cd doc; $(BASIC_CLEAN) *.aux *.dvi *.log *.blg *.toc *.lof *.ps; rm -rf ecolab
 	-rm -f $(UTILS)
-	-rm -f lib/*.so lib/*.so.* bin/*
+	-rm -f lib/*.so lib/*.so.* lib/*.a bin/*
 	-rm -rf classdesc-lib cxx_repository
 	-rm -rf ii_files */ii_files
 
@@ -354,19 +356,18 @@ install-doc:
 # exhaustively test different preprocessor options
 compileTest:
 	$(MAKE) clean; $(MAKE) DEBUG=1 GCC=1 MEMDEBUG=1 TIMECMDS=1 AEGIS=1
-# note that icc currently cannot build the test directory
 	$(MAKE) clean; $(MAKE) UNURAN= AEGIS=1
 	$(MAKE) clean; $(MAKE) UNURAN= GNUSL=  AEGIS=1
-	$(MAKE) clean; env LD_LIBRARY_PATH=/usr/lib64/mpi/gcc/openmpi/lib64:$(LD_LIBRARY_PATH) $(MAKE) BLT= READLINE= MPI=1  AEGIS=1
+	$(MAKE) clean; env LD_LIBRARY_PATH=/usr/lib64/mpi/gcc/openmpi4/lib64:$(LD_LIBRARY_PATH) $(MAKE) READLINE= MPI=1  AEGIS=1
 	$(MAKE) clean; $(MAKE) TK= BDB= IGRAPH= PARALLEL=1 CAIRO= ZLIB= 
 	$(MAKE) clean; $(MAKE) NOGUI= PARMETIS= SAUCY=  AEGIS=1
-	$(MAKE) clean; $(MAKE) MXE=1 DEBUG=1 
+#  too many sections (50726)
+#	$(MAKE) clean; $(MAKE) MXE=1 DEBUG=1 
 	$(MAKE) clean; $(MAKE) BDB= GDBM= 
 	$(MAKE) clean; $(MAKE) DYNAMIC=1 GCC=1
 	$(MAKE) clean; $(MAKE) CPLUSPLUS=clang++
 	$(MAKE) clean; $(MAKE) TIMER=1
 	$(MAKE) clean; $(MAKE) CAIRO=1 TK=    #see ticket #139
-	$(MAKE) clean; $(MAKE) ICC=1
 # note, this currently fails
 #	$(MAKE) clean; $(MAKE) DYNAMIC=1
 

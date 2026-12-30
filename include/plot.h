@@ -44,6 +44,7 @@ namespace classdesc
   };
 }
 
+#ifdef CAIRO
 namespace ecolab
 {
   class PlotSurface: public Plot, public CairoSurface, public classdesc::Object<PlotSurface>
@@ -94,4 +95,5 @@ namespace ecolab
 }
 
 #include "plot.cd"
+#endif
 #endif
